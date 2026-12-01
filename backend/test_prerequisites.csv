@@ -1,0 +1,5 @@
+course_code,prerequisite_course_code,minimum_grade
+CS 502,CS 501,B
+CS 503,CS 502,B
+CS 504,CS 501,B
+CS 505,CS 503,B
