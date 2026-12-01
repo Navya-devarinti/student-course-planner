@@ -34,3 +34,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Uploaded/generated files
+backend/uploads/

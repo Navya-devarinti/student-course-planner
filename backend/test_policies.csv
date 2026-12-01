@@ -1,0 +1,4 @@
+policy_name,policy_value,description
+max_credits_per_semester,9,Maximum credits allowed per semester
+minimum_gpa,3.0,Minimum required GPA
+summer_allowed,true,Summer enrollment is allowed

@@ -1,0 +1,291 @@
+from pathlib import Path
+import shutil
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import get_current_user
+from app.models.associations import university_coordinators
+from app.models.document import AcademicDocument
+from app.models.university import University
+from app.services.course_importer import import_courses_from_csv
+from app.services.prerequisite_importer import import_prerequisites_from_csv
+from app.services.course_offering_importer import import_course_offerings_from_csv
+from app.services.policy_importer import import_policies_from_csv
+
+router = APIRouter(prefix="/documents", tags=["Documents"])
+
+UPLOAD_DIR = Path("uploads/academic_documents")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+
+@router.post("/upload")
+def upload_document(
+    university_id: int = Form(...),
+    document_type: str = Form(...),
+    program_id: int | None = Form(None),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    if current_user["role"] != "coordinator":
+        raise HTTPException(
+            status_code=403,
+            detail="Only coordinators can upload academic documents.",
+        )
+
+    coordinator_id = int(current_user["user_id"])
+
+    university = (
+        db.query(University)
+        .join(
+            university_coordinators,
+            university_coordinators.c.university_id == University.id,
+        )
+        .filter(
+            University.id == university_id,
+            university_coordinators.c.user_id == coordinator_id,
+        )
+        .first()
+    )
+
+    if not university:
+        raise HTTPException(
+            status_code=403,
+            detail="You are not assigned to this university.",
+        )
+
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="A filename is required.",
+        )
+
+    safe_filename = Path(file.filename).name
+    extension = Path(safe_filename).suffix.lower()
+
+    allowed_extensions = {".pdf", ".csv", ".xlsx", ".xls"}
+
+    if extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported file type. Use PDF, CSV, XLSX, or XLS.",
+        )
+
+    university_directory = UPLOAD_DIR / str(university_id)
+    university_directory.mkdir(parents=True, exist_ok=True)
+
+    destination = university_directory / safe_filename
+
+    with destination.open("wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    document = AcademicDocument(
+        filename=safe_filename,
+        file_path=str(destination),
+        file_type=extension.lstrip("."),
+        document_type=document_type,
+        processing_status="uploaded",
+        approval_status="pending",
+        university_id=university_id,
+        program_id=program_id,
+        uploaded_by=coordinator_id,
+    )
+
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+
+    try:
+        if extension == ".csv" and document_type == "degree_requirements":
+            import_courses_from_csv(
+                db=db,
+                file_path=str(destination),
+                university_id=university_id,
+                program_id=program_id,
+            )
+
+            document.processing_status = "processed"
+
+        elif extension == ".csv" and document_type == "prerequisites":
+            import_prerequisites_from_csv(
+                db=db,
+                file_path=str(destination),
+                university_id=university_id,
+            )
+
+            document.processing_status = "processed"
+        elif extension == ".csv" and document_type == "course_offerings":
+            import_course_offerings_from_csv(
+                db=db,
+                file_path=str(destination),
+                university_id=university_id,
+            )
+
+            document.processing_status = "processed"
+        elif extension == ".csv" and document_type == "university_policy":
+            import_policies_from_csv(
+                db=db,
+                file_path=str(destination),
+                university_id=university_id,
+                program_id=program_id,
+            )
+
+            document.processing_status = "processed"
+        else:
+            document.processing_status = "uploaded"
+        db.commit()
+        db.refresh(document)
+
+    except Exception as exc:
+        document.processing_status = "failed"
+        db.commit()
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"Document processing failed: {str(exc)}",
+        )
+
+    return {
+        "message": "Document uploaded successfully.",
+        "document": {
+            "id": document.id,
+            "filename": document.filename,
+            "file_type": document.file_type,
+            "document_type": document.document_type,
+            "processing_status": document.processing_status,
+            "approval_status": document.approval_status,
+            "university_id": document.university_id,
+            "program_id": document.program_id,
+            "uploaded_by": document.uploaded_by,
+        },
+    }
+@router.get("/university/{university_id}")
+def get_university_documents(
+    university_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    if current_user["role"] != "coordinator":
+        raise HTTPException(
+            status_code=403,
+            detail="Only coordinators can view academic documents.",
+        )
+
+    coordinator_id = int(current_user["user_id"])
+
+    university = (
+        db.query(University)
+        .join(
+            university_coordinators,
+            university_coordinators.c.university_id == University.id,
+        )
+        .filter(
+            University.id == university_id,
+            university_coordinators.c.user_id == coordinator_id,
+        )
+        .first()
+    )
+
+    if not university:
+        raise HTTPException(
+            status_code=403,
+            detail="You are not assigned to this university.",
+        )
+
+    documents = (
+        db.query(AcademicDocument)
+        .filter(AcademicDocument.university_id == university_id)
+        .order_by(AcademicDocument.uploaded_at.desc())
+        .all()
+    )
+
+    return [
+        {
+            "id": document.id,
+            "filename": document.filename,
+            "file_type": document.file_type,
+            "document_type": document.document_type,
+            "processing_status": document.processing_status,
+            "approval_status": document.approval_status,
+            "university_id": document.university_id,
+            "program_id": document.program_id,
+            "uploaded_by": document.uploaded_by,
+            "uploaded_at": document.uploaded_at,
+        }
+        for document in documents
+    ]
+@router.post("/{document_id}/approve")
+def approve_document(
+    document_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    if current_user["role"] != "coordinator":
+        raise HTTPException(
+            status_code=403,
+            detail="Only coordinators can approve academic documents.",
+        )
+
+    coordinator_id = int(current_user["user_id"])
+
+    document = (
+        db.query(AcademicDocument)
+        .filter(AcademicDocument.id == document_id)
+        .first()
+    )
+
+    if not document:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    university = (
+        db.query(University)
+        .join(
+            university_coordinators,
+            university_coordinators.c.university_id == University.id,
+        )
+        .filter(
+            University.id == document.university_id,
+            university_coordinators.c.user_id == coordinator_id,
+        )
+        .first()
+    )
+
+    if not university:
+        raise HTTPException(
+            status_code=403,
+            detail="You are not assigned to this university.",
+        )
+
+    if document.processing_status != "processed":
+        raise HTTPException(
+            status_code=400,
+            detail="Only processed documents can be approved.",
+        )
+
+    if document.approval_status == "approved":
+        raise HTTPException(
+            status_code=400,
+            detail="Document is already approved.",
+        )
+
+    document.approval_status = "approved"
+
+    db.commit()
+    db.refresh(document)
+
+    return {
+        "message": "Document approved successfully.",
+        "document": {
+            "id": document.id,
+            "filename": document.filename,
+            "processing_status": document.processing_status,
+            "approval_status": document.approval_status,
+            "university_id": document.university_id,
+            "program_id": document.program_id,
+        },
+    }
