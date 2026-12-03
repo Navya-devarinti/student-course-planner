@@ -7,6 +7,7 @@ from app.models.completed_course import CompletedCourse
 from app.models.course_offering import CourseOffering
 from app.models.document import AcademicDocument
 from app.models.policy import UniversityPolicy
+from app.models.in_progress_course import InProgressCourse
 
 
 class DatabaseValidationService:
@@ -188,6 +189,20 @@ class DatabaseValidationService:
             if row.grade:
                 completed_courses[row.course_id] = row.grade
 
+        in_progress_rows = (
+            self.db.query(InProgressCourse)
+            .filter(
+                InProgressCourse.student_profile_id
+                == student_profile.id
+            )
+            .all()
+        )
+
+        in_progress_courses = {
+            row.course_id
+            for row in in_progress_rows
+        }
+
         return {
             "prerequisites": prerequisites,
             "corequisites": corequisites,
@@ -195,5 +210,30 @@ class DatabaseValidationService:
             "policies": policies,
             "max_credits_per_semester": max_credits_per_semester,
             "completed_courses": completed_courses,
-            "in_progress_courses": set(),
+            "in_progress_courses": in_progress_courses,
         }
+
+    def is_course_offered(
+        self,
+        course_id: int,
+        term: str,
+        academic_year: int,
+        context: dict | None = None,
+    ) -> bool:
+        if context is None:
+            return False
+
+        offerings = context.get(
+            "course_offerings",
+            {}
+        ).get(
+            course_id,
+            []
+        )
+
+        return any(
+            offering["term"] == term
+            and offering["academic_year"] == academic_year
+            and offering["is_available"]
+            for offering in offerings
+        )

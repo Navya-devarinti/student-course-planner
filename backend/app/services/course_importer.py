@@ -2,16 +2,28 @@ from sqlalchemy.orm import Session
 
 from app.models.course import Course
 from app.models.program import Program
-from app.services.document_processor import process_csv
+from app.services.document_processor import (
+    process_csv,
+    process_pdf_courses,
+)
 
 
-def import_courses_from_csv(
+def import_course_records(
     db: Session,
-    file_path: str,
+    records: list[dict],
     university_id: int,
     program_id: int | None = None,
 ) -> list[Course]:
-    records = process_csv(file_path)
+    """
+    Import course records into the database.
+
+    Records must contain:
+        course_code
+        course_name
+        credits
+
+    Existing courses are updated instead of duplicated.
+    """
 
     if program_id:
         program = (
@@ -65,3 +77,35 @@ def import_courses_from_csv(
     db.commit()
 
     return imported_courses
+
+
+def import_courses_from_csv(
+    db: Session,
+    file_path: str,
+    university_id: int,
+    program_id: int | None = None,
+) -> list[Course]:
+    records = process_csv(file_path)
+
+    return import_course_records(
+        db=db,
+        records=records,
+        university_id=university_id,
+        program_id=program_id,
+    )
+
+
+def import_courses_from_pdf(
+    db: Session,
+    file_path: str,
+    university_id: int,
+    program_id: int | None = None,
+) -> list[Course]:
+    records = process_pdf_courses(file_path)
+
+    return import_course_records(
+        db=db,
+        records=records,
+        university_id=university_id,
+        program_id=program_id,
+    )

@@ -8,7 +8,8 @@ def main():
     try:
         planner = DatabasePlannerService(db)
 
-        remaining_courses = planner.get_remaining_courses(7)
+        student_profile = planner.get_student_profile(7)
+        remaining_courses = planner.get_remaining_courses(student_profile)
 
         print("\nRemaining courses:")
 
@@ -29,7 +30,7 @@ def main():
 
         print("\nGenerated plan:")
 
-        for semester in plan:
+        for semester in plan["semesters"]:
             total_credits = semester["total_credits"]
 
             print(

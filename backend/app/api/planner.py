@@ -10,10 +10,17 @@ from app.schemas.planner import (
     PlannedSemesterResponse,
 )
 
-router = APIRouter(prefix="/planner", tags=["Planner"])
+
+router = APIRouter(
+    prefix="/planner",
+    tags=["Planner"],
+)
 
 
-@router.post("/generate", response_model=GeneratePlanResponse)
+@router.post(
+    "/generate",
+    response_model=GeneratePlanResponse,
+)
 def generate_plan(
     request: GeneratePlanRequest,
     db=Depends(get_db),
@@ -25,7 +32,9 @@ def generate_plan(
         plan = planner.generate_plan(
             user_id=int(current_user["user_id"]),
             strategy_name=request.strategy,
-            max_credits_per_semester=request.max_credits_per_semester,
+            max_credits_per_semester=(
+                request.max_credits_per_semester
+            ),
             start_term=request.start_term,
             start_year=request.start_year,
         )
@@ -36,9 +45,11 @@ def generate_plan(
             detail=str(exc),
         )
 
+    # DatabasePlannerService returns the complete PlanBuilder
+    # result. The actual semester list is stored under "semesters".
     semesters = []
 
-    for semester in plan:
+    for semester in plan.get("semesters", []):
         semesters.append(
             PlannedSemesterResponse(
                 semester=semester["semester"],
@@ -49,15 +60,24 @@ def generate_plan(
                         code=course["code"],
                         credits=course["credits"],
                     )
-                    for course in semester["courses"]
+                    for course in semester.get("courses", [])
                 ],
                 total_credits=semester["total_credits"],
             )
         )
 
     return GeneratePlanResponse(
-        strategy=request.strategy,
-        start_term=request.start_term,
-        start_year=request.start_year,
+        strategy=plan.get(
+            "strategy",
+            request.strategy,
+        ),
+        start_term=plan.get(
+            "start_term",
+            request.start_term,
+        ),
+        start_year=plan.get(
+            "start_year",
+            request.start_year,
+        ),
         semesters=semesters,
     )
