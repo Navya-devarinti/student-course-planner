@@ -30,6 +30,8 @@ def test_prerequisite_completed():
     print("Validation result:", valid)
     print("Reason:", reason)
 
+    assert valid is True
+
 
 def test_prerequisite_missing():
     handler = PrerequisiteHandler()
@@ -57,6 +59,9 @@ def test_prerequisite_missing():
     print("\nTest 2 - Prerequisite missing")
     print("Validation result:", valid)
     print("Reason:", reason)
+
+    assert valid is False
+    assert "CS 501" in reason
 
 
 if __name__ == "__main__":

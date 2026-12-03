@@ -1,78 +1,88 @@
-from sqlalchemy.orm import Session
-
 from app.models.student_profile import StudentProfile
 from app.models.completed_course import CompletedCourse
-from app.planner.service import get_strategy
+from app.models.in_progress_course import InProgressCourse
+from app.models.course import Course
+
+from app.planner.fastest_graduation import (
+    FastestGraduationStrategy,
+)
+from app.planner.balanced_workload import (
+    BalancedWorkloadStrategy,
+)
 from app.planner.builder.plan_builder import PlanBuilder
 from app.planner.validation.chain import ValidationChain
-from app.planner.validation.database_validation import DatabaseValidationService
+from app.planner.validation.database_validation import (
+    DatabaseValidationService,
+)
 
 
 class DatabasePlannerService:
     """
-    Generates a study plan using courses from the student's
-    actual program in the database.
-
-    The planner is prerequisite-aware:
-    courses are scheduled only after their prerequisites
-    have been completed in an earlier semester.
-
-    Course offerings are also semester-aware:
-    courses are only considered for semesters in which
-    the university offers them.
+    Generates study plans using student data, university rules,
+    course prerequisites, course offerings, and planning strategies.
     """
 
-    def __init__(self, db: Session):
+    def __init__(self, db):
         self.db = db
 
     def get_student_profile(self, user_id: int):
-        student_profile = (
+        return (
             self.db.query(StudentProfile)
             .filter(StudentProfile.user_id == user_id)
             .first()
         )
 
-        if not student_profile:
-            raise ValueError("Student profile not found.")
-
-        if not student_profile.program:
-            raise ValueError("Student program not found.")
-
-        return student_profile
-
-    def get_remaining_courses(self, user_id: int):
-        student_profile = self.get_student_profile(user_id)
-
-        completed_course_ids = {
-            completed.course_id
-            for completed in (
-                self.db.query(CompletedCourse)
-                .filter(
-                    CompletedCourse.student_profile_id
-                    == student_profile.id
-                )
-                .all()
+    def get_remaining_courses(
+        self,
+        student_profile,
+    ):
+        completed_rows = (
+            self.db.query(CompletedCourse)
+            .filter(
+                CompletedCourse.student_profile_id
+                == student_profile.id
             )
-        }
-
-        remaining_courses = [
-            course
-            for course in student_profile.program.courses
-            if course.id not in completed_course_ids
-        ]
-
-        return remaining_courses
-
-    def get_course_prerequisite_ids(self, course_id: int, context: dict):
-        prerequisites = context.get("prerequisites", {}).get(
-            course_id,
-            [],
+            .all()
         )
 
-        return {
-            prerequisite["course_id"]
-            for prerequisite in prerequisites
+        in_progress_rows = (
+            self.db.query(InProgressCourse)
+            .filter(
+                InProgressCourse.student_profile_id
+                == student_profile.id
+            )
+            .all()
+        )
+
+        completed_course_ids = {
+            row.course_id
+            for row in completed_rows
         }
+
+        in_progress_course_ids = {
+            row.course_id
+            for row in in_progress_rows
+        }
+
+        excluded_course_ids = (
+            completed_course_ids
+            | in_progress_course_ids
+        )
+
+        courses = (
+            self.db.query(Course)
+            .filter(
+                Course.university_id
+                == student_profile.university_id
+            )
+            .all()
+        )
+
+        return [
+            course
+            for course in courses
+            if course.id not in excluded_course_ids
+        ]
 
     def get_available_courses(
         self,
@@ -80,319 +90,466 @@ class DatabasePlannerService:
         completed_course_ids,
         context,
     ):
-        """
-        Return courses whose prerequisites are satisfied
-        by courses already completed before the current semester.
-        """
-
         available_courses = []
 
+        prerequisites = context.get(
+            "prerequisites",
+            {},
+        )
+
         for course in remaining_courses:
-            prerequisite_ids = self.get_course_prerequisite_ids(
+            course_prerequisites = prerequisites.get(
                 course.id,
-                context,
+                [],
             )
 
-            if prerequisite_ids.issubset(completed_course_ids):
+            prerequisites_satisfied = True
+
+            for prerequisite in course_prerequisites:
+                prerequisite_course_id = (
+                    prerequisite["course_id"]
+                )
+
+                minimum_grade = prerequisite.get(
+                    "minimum_grade"
+                )
+
+                completed_grade = (
+                    context.get(
+                        "completed_courses",
+                        {},
+                    ).get(
+                        prerequisite_course_id
+                    )
+                )
+
+                if (
+                    prerequisite_course_id
+                    not in completed_course_ids
+                ):
+                    prerequisites_satisfied = False
+                    break
+
+                if (
+                    minimum_grade
+                    and completed_grade
+                    and not self.grade_meets_requirement(
+                        completed_grade,
+                        minimum_grade,
+                    )
+                ):
+                    prerequisites_satisfied = False
+                    break
+
+            if prerequisites_satisfied:
                 available_courses.append(course)
 
         return available_courses
 
-    def get_offered_courses_for_semester(
-        self,
-        courses,
-        term,
-        academic_year,
-        context,
+    @staticmethod
+    def grade_meets_requirement(
+        actual_grade: str,
+        minimum_grade: str,
+    ) -> bool:
+        grade_order = {
+            "A+": 4.0,
+            "A": 4.0,
+            "A-": 3.7,
+            "B+": 3.3,
+            "B": 3.0,
+            "B-": 2.7,
+            "C+": 2.3,
+            "C": 2.0,
+            "C-": 1.7,
+            "D+": 1.3,
+            "D": 1.0,
+            "F": 0.0,
+        }
+
+        actual = grade_order.get(
+            actual_grade.upper()
+        )
+
+        minimum = grade_order.get(
+            minimum_grade.upper()
+        )
+
+        if actual is None or minimum is None:
+            return False
+
+        return actual >= minimum
+
+    @staticmethod
+    def get_next_term_year(
+        term: str,
+        academic_year: int,
     ):
-        """
-        Return only courses that are offered and available
-        during the requested semester.
+        if term == "Spring":
+            return "Summer", academic_year
 
-        If no course-offering data is available for a course,
-        the course is excluded when the planner is using
-        approved course-offering data.
-        """
+        if term == "Summer":
+            return "Fall", academic_year
 
-        course_offerings = context.get("course_offerings", {})
-
-        offered_courses = []
-
-        for course in courses:
-            offerings = course_offerings.get(course.id, [])
-
-            matching_offering = next(
-                (
-                    offering
-                    for offering in offerings
-                    if offering["term"] == term
-                    and offering["academic_year"] == academic_year
-                    and offering["is_available"]
-                ),
-                None,
-            )
-
-            if matching_offering:
-                offered_courses.append(course)
-
-        return offered_courses
+        return "Spring", academic_year + 1
 
     def generate_plan(
         self,
         user_id: int,
         strategy_name: str,
+        start_term: str,
+        start_year: int,
         max_credits_per_semester: int | None = None,
-        start_term: str = "Fall",
-        start_year: int = 2026,
     ):
-        student_profile = self.get_student_profile(user_id)
-
-        remaining_courses = self.get_remaining_courses(user_id)
-
-        if not remaining_courses:
-            raise ValueError(
-                "No remaining courses are currently eligible for planning."
-            )
-
-        validation_service = DatabaseValidationService(self.db)
-        base_context = validation_service.build_context(user_id)
-
-        # Use the approved university policy when available.
-        # Fall back to the requested value for backward compatibility.
-        policy_max_credits = base_context.get(
-            "max_credits_per_semester"
+        student_profile = self.get_student_profile(
+            user_id
         )
 
-        if policy_max_credits is not None:
-            effective_max_credits_per_semester = policy_max_credits
-        elif max_credits_per_semester is not None:
-            effective_max_credits_per_semester = (
-                max_credits_per_semester
+        if not student_profile:
+            raise ValueError(
+                "Student profile not found."
             )
+
+        validation_service = (
+            DatabaseValidationService(
+                self.db
+            )
+        )
+
+        base_context = (
+            validation_service.build_context(
+                user_id
+            )
+        )
+
+        effective_max_credits_per_semester = (
+            max_credits_per_semester
+            or base_context.get(
+                "max_credits_per_semester"
+            )
+            or 9
+        )
+
+        if strategy_name == "fastest":
+            strategy = (
+                FastestGraduationStrategy()
+            )
+
+        elif strategy_name == "balanced":
+            strategy = (
+                BalancedWorkloadStrategy()
+            )
+
         else:
             raise ValueError(
-                "Maximum credits per semester is not configured."
+                "Unknown planning strategy."
             )
 
-        completed_course_ids = {
-            completed.course_id
-            for completed in (
-                self.db.query(CompletedCourse)
-                .filter(
-                    CompletedCourse.student_profile_id
-                    == student_profile.id
-                )
-                .all()
+        chain = ValidationChain()
+
+        remaining_courses = (
+            self.get_remaining_courses(
+                student_profile
             )
-        }
-
-        strategy = get_strategy(strategy_name)
-        validation_chain = ValidationChain()
-
-        plan_builder = (
-            PlanBuilder()
-            .set_strategy(strategy_name)
-            .set_start_term(start_term)
-            .set_start_year(start_year)
         )
 
-        semester_index = 1
+        builder = (
+            PlanBuilder()
+            .set_strategy(
+                strategy_name
+            )
+            .set_start_term(
+                start_term
+            )
+            .set_start_year(
+                start_year
+            )
+        )
 
-        while remaining_courses:
-            term = self.get_term_for_semester(
-                start_term,
-                semester_index,
+        if not remaining_courses:
+            return builder.build()
+
+        completed_course_ids = set(
+            base_context.get(
+                "completed_courses",
+                {},
+            ).keys()
+        )
+
+        in_progress_rows = (
+            self.db.query(
+                InProgressCourse
+            )
+            .filter(
+                InProgressCourse.student_profile_id
+                == student_profile.id
+            )
+            .all()
+        )
+
+        in_progress_by_course_id = {
+            row.course_id: row
+            for row in in_progress_rows
+        }
+
+        def semester_position(
+            term: str,
+            year: int,
+        ):
+            term_order = {
+                "Spring": 0,
+                "Summer": 1,
+                "Fall": 2,
+            }
+
+            return (
+                year,
+                term_order.get(
+                    term,
+                    0,
+                ),
             )
 
-            academic_year = self.get_year_for_semester(
-                start_term,
-                start_year,
-                semester_index,
+        def in_progress_courses_completed_by(
+            term: str,
+            year: int,
+        ):
+            completed_by_this_semester = set()
+
+            current_position = (
+                semester_position(
+                    term,
+                    year,
+                )
             )
 
-            # Only courses whose prerequisites were completed
-            # before this semester can be considered.
-            available_courses = self.get_available_courses(
-                remaining_courses=remaining_courses,
-                completed_course_ids=completed_course_ids,
-                context=base_context,
+            for (
+                course_id,
+                row,
+            ) in in_progress_by_course_id.items():
+
+                course_position = (
+                    semester_position(
+                        row.semester,
+                        row.academic_year,
+                    )
+                )
+
+                if (
+                    course_position
+                    < current_position
+                ):
+                    completed_by_this_semester.add(
+                        course_id
+                    )
+
+            return (
+                completed_by_this_semester
             )
 
-            # Only courses actually offered in this semester
-            # should be considered by the Strategy Pattern.
-            semester_offered_courses = (
-                self.get_offered_courses_for_semester(
-                    courses=available_courses,
-                    term=term,
-                    academic_year=academic_year,
+        current_term = start_term
+        current_year = start_year
+
+        max_iterations = (
+            len(remaining_courses)
+            * 4
+            + 12
+        )
+
+        iterations = 0
+
+        while (
+            remaining_courses
+            and iterations
+            < max_iterations
+        ):
+            iterations += 1
+
+            semester_completed_course_ids = (
+                completed_course_ids
+                | in_progress_courses_completed_by(
+                    current_term,
+                    current_year,
+                )
+            )
+
+            available_courses = (
+                self.get_available_courses(
+                    remaining_courses=remaining_courses,
+                    completed_course_ids=(
+                        semester_completed_course_ids
+                    ),
                     context=base_context,
                 )
             )
 
-            if not semester_offered_courses:
-                semester_index += 1
-
-                if semester_index > 100:
-                    unresolved_courses = ", ".join(
-                        course.code
-                        for course in remaining_courses
+            if not available_courses:
+                current_term, current_year = (
+                    self.get_next_term_year(
+                        current_term,
+                        current_year,
                     )
-
-                    raise ValueError(
-                        "Unable to generate a valid study plan. "
-                        "No remaining courses are offered in a "
-                        "future semester: "
-                        f"{unresolved_courses}"
-                    )
-
+                )
                 continue
 
-            available_course_data = [
-                {
-                    "id": course.id,
-                    "code": course.code,
-                    "credits": course.credits,
-                }
-                for course in semester_offered_courses
-            ]
-
-            # Use the selected Strategy Pattern with the
-            # effective university credit limit.
-            semester_candidates = strategy.generate_plan(
-                courses=available_course_data,
-                max_credits_per_semester=(
-                    effective_max_credits_per_semester
-                ),
+            semester_completed_courses = dict(
+                base_context.get(
+                    "completed_courses",
+                    {},
+                )
             )
 
-            if not semester_candidates:
-                raise ValueError(
-                    "Unable to generate a study plan for the "
-                    "available courses."
+            for course_id in (
+                semester_completed_course_ids
+            ):
+                semester_completed_courses.setdefault(
+                    course_id,
+                    "A",
                 )
-
-            # The strategy returns one or more groups. For this
-            # semester-aware planner, take the first group and
-            # schedule the remaining eligible courses in later
-            # semesters.
-            semester_courses = semester_candidates[0]
-
-            current_semester_credits = 0
-            validated_courses = []
 
             semester_context = {
                 **base_context,
+                "completed_courses": (
+                    semester_completed_courses
+                ),
+                "in_progress_courses": (
+                    base_context.get(
+                        "in_progress_courses",
+                        set(),
+                    )
+                ),
                 "max_credits_per_semester": (
                     effective_max_credits_per_semester
                 ),
                 "current_semester_credits": 0,
-                "term": term,
-                "academic_year": academic_year,
+                "term": current_term,
+                "academic_year": current_year,
             }
 
-            for course in semester_courses:
-                is_valid, reason = validation_chain.validate(
-                    course,
-                    semester_context,
+            offered_courses = []
+
+            for course in available_courses:
+                offered = (
+                    validation_service.is_course_offered(
+                        course.id,
+                        current_term,
+                        current_year,
+                        base_context,
+                    )
                 )
 
-                if not is_valid:
-                    continue
+                if offered:
+                    offered_courses.append(
+                        {
+                            "id": course.id,
+                            "code": course.code,
+                            "name": course.name,
+                            "credits": course.credits,
+                        }
+                    )
 
-                validated_courses.append(course)
-
-                current_semester_credits += course["credits"]
-
-                semester_context["current_semester_credits"] = (
-                    current_semester_credits
+            if not offered_courses:
+                current_term, current_year = (
+                    self.get_next_term_year(
+                        current_term,
+                        current_year,
+                    )
                 )
-
-            if not validated_courses:
-                semester_index += 1
-
-                if semester_index > 100:
-                    unresolved_courses = ", ".join(
-                        course.code
-                        for course in remaining_courses
-                    )
-
-                    raise ValueError(
-                        "Unable to generate a valid study plan. "
-                        "Validation prevented scheduling the "
-                        f"remaining courses: {unresolved_courses}"
-                    )
-
                 continue
 
-            plan_builder.add_semester_from_builder(
-                semester_number=semester_index,
-                term=term,
-                academic_year=academic_year,
-                courses=validated_courses,
+            selected_semesters = (
+                strategy.generate_plan(
+                    offered_courses,
+                    effective_max_credits_per_semester,
+                )
             )
 
-            # Courses scheduled in this semester become available
-            # as completed prerequisites for the next semester.
-            scheduled_course_ids = {
+            if not selected_semesters:
+                current_term, current_year = (
+                    self.get_next_term_year(
+                        current_term,
+                        current_year,
+                    )
+                )
+                continue
+
+            selected_courses = (
+                selected_semesters[0]
+            )
+
+            valid_courses = []
+
+            for course in selected_courses:
+                is_valid, reason = (
+                    chain.validate(
+                        course,
+                        semester_context,
+                    )
+                )
+
+                if is_valid:
+                    valid_courses.append(
+                        course
+                    )
+
+            if not valid_courses:
+                current_term, current_year = (
+                    self.get_next_term_year(
+                        current_term,
+                        current_year,
+                    )
+                )
+                continue
+
+            builder.add_semester_from_builder(
+                semester_number=(
+                    len(
+                        builder._plan[
+                            "semesters"
+                        ]
+                    )
+                    + 1
+                ),
+                term=current_term,
+                academic_year=current_year,
+                courses=valid_courses,
+            )
+
+            valid_course_ids = {
                 course["id"]
-                for course in validated_courses
+                for course in valid_courses
             }
-
-            completed_course_ids.update(scheduled_course_ids)
-
-            # Courses planned in this semester become completed
-            # for prerequisite validation in future semesters.
-            for course in validated_courses:
-                base_context["completed_courses"][
-                    course["id"]
-                ] = "A"
 
             remaining_courses = [
                 course
                 for course in remaining_courses
-                if course.id not in scheduled_course_ids
+                if course.id
+                not in valid_course_ids
             ]
 
-            semester_index += 1
+            completed_course_ids.update(
+                valid_course_ids
+            )
 
-            # Safety guard against an unexpected infinite loop.
-            if semester_index > 100:
-                raise ValueError(
-                    "Study plan generation exceeded the maximum "
-                    "number of semesters."
+            current_term, current_year = (
+                self.get_next_term_year(
+                    current_term,
+                    current_year,
                 )
-
-        return plan_builder.build()["semesters"]
-
-    @staticmethod
-    def get_term_for_semester(start_term: str, semester_number: int):
-        terms = ["Spring", "Summer", "Fall"]
-
-        if start_term not in terms:
-            raise ValueError(
-                "Invalid start term. Use Spring, Summer, or Fall."
             )
 
-        start_index = terms.index(start_term)
+        if remaining_courses:
+            remaining_codes = [
+                course.code
+                for course in remaining_courses
+            ]
 
-        return terms[
-            (start_index + semester_number - 1) % len(terms)
-        ]
-
-    @staticmethod
-    def get_year_for_semester(
-        start_term: str,
-        start_year: int,
-        semester_number: int,
-    ):
-        terms = ["Spring", "Summer", "Fall"]
-
-        if start_term not in terms:
             raise ValueError(
-                "Invalid start term. Use Spring, Summer, or Fall."
+                "Unable to generate a valid study plan. "
+                "No remaining courses are offered in a "
+                "future semester: "
+                + ", ".join(
+                    remaining_codes
+                )
             )
 
-        start_index = terms.index(start_term)
-        absolute_index = start_index + semester_number - 1
-
-        return start_year + (absolute_index // len(terms))
+        return builder.build()

@@ -5,7 +5,7 @@ function App() {
   const [isLogin, setIsLogin] = useState(true);
 
   const [isLoggedIn, setIsLoggedIn] = useState(
-    !!localStorage.getItem("access_token")
+    !!localStorage.getItem("access_token"),
   );
   const [coordinatorUniversities, setCoordinatorUniversities] = useState([]);
   const [policyUniversityId, setPolicyUniversityId] = useState("");
@@ -16,14 +16,14 @@ function App() {
   const [universityPolicies, setUniversityPolicies] = useState([]);
   const [policyMessage, setPolicyMessage] = useState("");
   const [policyError, setPolicyError] = useState("");
-  const [coordinatorUniversityError, setCoordinatorUniversityError] = useState("");
+  const [coordinatorUniversityError, setCoordinatorUniversityError] =
+    useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const [pendingUniversities, setPendingUniversities] = useState([]);
-  const [showPendingUniversities, setShowPendingUniversities] =
-    useState(false);
+  const [showPendingUniversities, setShowPendingUniversities] = useState(false);
   const [adminError, setAdminError] = useState("");
 
   const [role, setRole] = useState("student");
@@ -31,8 +31,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const [showUniversityForm, setShowUniversityForm] =
-    useState(false);
+  const [showUniversityForm, setShowUniversityForm] = useState(false);
 
   const [universityName, setUniversityName] = useState("");
   const [showProgramManagement, setShowProgramManagement] = useState(false);
@@ -54,7 +53,8 @@ function App() {
   const [degreeType, setDegreeType] = useState("");
   const [totalCredits, setTotalCredits] = useState("");
   const [selectedUniversityId, setSelectedUniversityId] = useState("");
-  const [selectedCourseUniversityId, setSelectedCourseUniversityId] = useState("");
+  const [selectedCourseUniversityId, setSelectedCourseUniversityId] =
+    useState("");
   const [programMessage, setProgramMessage] = useState("");
   const [programError, setProgramError] = useState("");
   const [courses, setCourses] = useState([]);
@@ -70,7 +70,7 @@ function App() {
   const [selectedRequiredCourseId, setSelectedRequiredCourseId] = useState("");
   const [minimumGrade, setMinimumGrade] = useState("");
   const [prerequisites, setPrerequisites] = useState([]);
-    // Student Dashboard
+  // Student Dashboard
   const [studentProfile, setStudentProfile] = useState(null);
   const [requirements, setRequirements] = useState(null);
   const [requirementsError, setRequirementsError] = useState("");
@@ -79,7 +79,7 @@ function App() {
   const [studentDashboardMessage, setStudentDashboardMessage] = useState("");
   const [studentDashboardError, setStudentDashboardError] = useState("");
   const [inProgressCourses, setInProgressCourses] = useState([]);
-    // Study Plan
+  // Study Plan
   const [showStudyPlan, setShowStudyPlan] = useState(false);
   const [planStrategy, setPlanStrategy] = useState("fastest");
   const [maxCreditsPerSemester, setMaxCreditsPerSemester] = useState("");
@@ -90,14 +90,11 @@ function App() {
   const [studyPlanError, setStudyPlanError] = useState("");
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
   const [inProgressCourseId, setInProgressCourseId] = useState("");
-  const [inProgressCourseSemester, setInProgressCourseSemester] =
-    useState("");
-  const [inProgressCourseYear, setInProgressCourseYear] =
-    useState("");
+  const [inProgressCourseSemester, setInProgressCourseSemester] = useState("");
+  const [inProgressCourseYear, setInProgressCourseYear] = useState("");
   const [completedCourseId, setCompletedCourseId] = useState("");
   const [completedCourseGrade, setCompletedCourseGrade] = useState("");
-  const [completedCourseSemester, setCompletedCourseSemester] =
-    useState("");
+  const [completedCourseSemester, setCompletedCourseSemester] = useState("");
   const [completedCourseYear, setCompletedCourseYear] = useState("");
 
   const [prerequisiteMessage, setPrerequisiteMessage] = useState("");
@@ -109,252 +106,232 @@ function App() {
   const [offeringAvailable, setOfferingAvailable] = useState(true);
   const [courseOfferings, setCourseOfferings] = useState([]);
   const [offeringMessage, setOfferingMessage] = useState("");
-  const [offeringError, setOfferingError] = useState(""); 
-  const [universityLocation, setUniversityLocation] =
-    useState("");
-  const [universityWebsite, setUniversityWebsite] =
-    useState("");
+  const [offeringError, setOfferingError] = useState("");
+  const [universityLocation, setUniversityLocation] = useState("");
+  const [universityWebsite, setUniversityWebsite] = useState("");
 
-  const [universityMessage, setUniversityMessage] =
-    useState("");
+  const [universityMessage, setUniversityMessage] = useState("");
   const loadCoordinatorUniversities = async () => {
-  setCoordinatorUniversityError("");
+    setCoordinatorUniversityError("");
 
-  const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
 
-  try {
-    const response = await fetch(
-      "http://localhost:8000/coordinator/universities",
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await fetch(
+        "http://localhost:8000/coordinator/universities",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setCoordinatorUniversityError(
-        data.detail || "Failed to load universities."
       );
-      return;
-    }
 
-    setCoordinatorUniversities(data);
-  } catch (err) {
-    setCoordinatorUniversityError(
-      "Cannot connect to the backend."
-    );
-  }
-};
+      const data = await response.json();
+
+      if (!response.ok) {
+        setCoordinatorUniversityError(
+          data.detail || "Failed to load universities.",
+        );
+        return;
+      }
+
+      setCoordinatorUniversities(data);
+    } catch (err) {
+      setCoordinatorUniversityError("Cannot connect to the backend.");
+    }
+  };
   const loadUniversityPrograms = async (universityId) => {
-  setProgramListError("");
-  setUniversityPrograms([]);
+    setProgramListError("");
+    setUniversityPrograms([]);
 
-  const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
 
-  if (!token) {
-    setProgramListError("You are not logged in.");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/programs/university/${universityId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setProgramListError(
-        data.detail || "Failed to load programs."
-      );
+    if (!token) {
+      setProgramListError("You are not logged in.");
       return;
     }
 
-    setUniversityPrograms(data);
-  } catch (err) {
-    setProgramListError("Cannot connect to the backend.");
-  }
-};
+    try {
+      const response = await fetch(
+        `http://localhost:8000/programs/university/${universityId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setProgramListError(data.detail || "Failed to load programs.");
+        return;
+      }
+
+      setUniversityPrograms(data);
+    } catch (err) {
+      setProgramListError("Cannot connect to the backend.");
+    }
+  };
   const loadUniversityDocuments = async (universityId) => {
-  setDocumentListError("");
+    setDocumentListError("");
 
-  const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
 
-  if (!token) {
-    setDocumentListError("You are not logged in.");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/documents/university/${universityId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setDocumentListError(
-        data.detail || "Failed to load documents."
-      );
+    if (!token) {
+      setDocumentListError("You are not logged in.");
       return;
     }
 
-    setUniversityDocuments(data);
-  } catch (err) {
-    setDocumentListError("Cannot connect to the backend.");
-  }
-};
+    try {
+      const response = await fetch(
+        `http://localhost:8000/documents/university/${universityId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setDocumentListError(data.detail || "Failed to load documents.");
+        return;
+      }
+
+      setUniversityDocuments(data);
+    } catch (err) {
+      setDocumentListError("Cannot connect to the backend.");
+    }
+  };
   const approveDocument = async (documentId) => {
-  const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
 
-  if (!token) {
-    setDocumentListError("You are not logged in.");
-    return;
-  }
-
-  setApprovingDocumentId(documentId);
-  setDocumentListError("");
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/documents/${documentId}/approve`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setDocumentListError(
-        data.detail || "Failed to approve document."
-      );
+    if (!token) {
+      setDocumentListError("You are not logged in.");
       return;
     }
 
-    setUniversityDocuments((previousDocuments) =>
-      previousDocuments.map((document) =>
-        document.id === documentId
-          ? {
-              ...document,
-              approval_status: "approved",
-            }
-          : document
-      )
-    );
-  } catch (err) {
-    setDocumentListError("Cannot connect to the backend.");
-  } finally {
-    setApprovingDocumentId(null);
-  }
-};
+    setApprovingDocumentId(documentId);
+    setDocumentListError("");
+
+    try {
+      const response = await fetch(
+        `http://localhost:8000/documents/${documentId}/approve`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setDocumentListError(data.detail || "Failed to approve document.");
+        return;
+      }
+
+      setUniversityDocuments((previousDocuments) =>
+        previousDocuments.map((document) =>
+          document.id === documentId
+            ? {
+                ...document,
+                approval_status: "approved",
+              }
+            : document,
+        ),
+      );
+    } catch (err) {
+      setDocumentListError("Cannot connect to the backend.");
+    } finally {
+      setApprovingDocumentId(null);
+    }
+  };
   const uploadAcademicDocument = async () => {
-  setDocumentUploadMessage("");
-  setDocumentUploadError("");
+    setDocumentUploadMessage("");
+    setDocumentUploadError("");
 
-  if (!documentUniversityId) {
-    setDocumentUploadError("Please select a university.");
-    return;
-  }
+    if (!documentUniversityId) {
+      setDocumentUploadError("Please select a university.");
+      return;
+    }
 
-  if (!documentFile) {
-    setDocumentUploadError("Please select a file.");
-    return;
-  }
+    if (!documentFile) {
+      setDocumentUploadError("Please select a file.");
+      return;
+    }
 
-  const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
 
-  if (!token) {
-    setDocumentUploadError("You are not logged in.");
-    return;
-  }
+    if (!token) {
+      setDocumentUploadError("You are not logged in.");
+      return;
+    }
 
-  const formData = new FormData();
+    const formData = new FormData();
 
-  formData.append("university_id", documentUniversityId);
-  formData.append("document_type", documentType);
+    formData.append("university_id", documentUniversityId);
+    formData.append("document_type", documentType);
 
-  if (documentProgramId) {
-    formData.append("program_id", documentProgramId);
-  }
+    if (documentProgramId) {
+      formData.append("program_id", documentProgramId);
+    }
 
-  formData.append("file", documentFile);
+    formData.append("file", documentFile);
 
-  setDocumentUploading(true);
+    setDocumentUploading(true);
 
-  try {
-    const response = await fetch(
-      "http://localhost:8000/documents/upload",
-      {
+    try {
+      const response = await fetch("http://localhost:8000/documents/upload", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
         },
         body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setDocumentUploadError(data.detail || "Failed to upload document.");
+        return;
       }
-    );
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      setDocumentUploadError(
-        data.detail || "Failed to upload document."
+      setDocumentUploadMessage(
+        `Document "${documentFile.name}" uploaded successfully.`,
       );
+
+      setDocumentFile(null);
+      setDocumentProgramId("");
+    } catch (err) {
+      setDocumentUploadError("Cannot connect to the backend.");
+    } finally {
+      setDocumentUploading(false);
+    }
+  };
+  const [universityError, setUniversityError] = useState("");
+  const generateStudyPlan = async () => {
+    setStudyPlanMessage("");
+    setStudyPlanError("");
+    setStudyPlan([]);
+    setIsGeneratingPlan(true);
+
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      setStudyPlanError("You are not logged in.");
+      setIsGeneratingPlan(false);
       return;
     }
 
-    setDocumentUploadMessage(
-      `Document "${documentFile.name}" uploaded successfully.`
-    );
-
-    setDocumentFile(null);
-    setDocumentProgramId("");
-  } catch (err) {
-    setDocumentUploadError(
-      "Cannot connect to the backend."
-    );
-  } finally {
-    setDocumentUploading(false);
-  }
-};
-  const [universityError, setUniversityError] = useState("");
-  const generateStudyPlan = async () => {
-  setStudyPlanMessage("");
-  setStudyPlanError("");
-  setStudyPlan([]);
-  setIsGeneratingPlan(true);
-
-  const token = localStorage.getItem("access_token");
-
-  if (!token) {
-    setStudyPlanError("You are not logged in.");
-    setIsGeneratingPlan(false);
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      "http://localhost:8000/planner/generate",
-      {
+    try {
+      const response = await fetch("http://localhost:8000/planner/generate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -365,31 +342,26 @@ function App() {
           start_term: startTerm,
           start_year: Number(startYear),
         }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to generate study plan.");
       }
-    );
 
-    const data = await response.json();
+      setStudyPlan(data.semesters);
 
-    if (!response.ok) {
-      throw new Error(
-        data.detail || "Failed to generate study plan."
+      setStudyPlanMessage("Study plan generated successfully.");
+    } catch (err) {
+      setStudyPlanError(
+        err.message ||
+          "Cannot connect to the backend. Make sure FastAPI is running.",
       );
+    } finally {
+      setIsGeneratingPlan(false);
     }
-
-    setStudyPlan(data.semesters);
-
-    setStudyPlanMessage(
-      "Study plan generated successfully."
-    );
-  } catch (err) {
-    setStudyPlanError(
-      err.message ||
-        "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  } finally {
-    setIsGeneratingPlan(false);
-  }
-};
+  };
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -429,29 +401,17 @@ function App() {
       }
 
       if (isLogin) {
-        localStorage.setItem(
-          "access_token",
-          data.access_token
-        );
-        localStorage.setItem(
-          "user_name",
-          data.full_name
-        );
-        localStorage.setItem(
-          "user_email",
-          data.email
-        );
-        localStorage.setItem(
-          "user_role",
-          data.role
-        );
+        localStorage.setItem("access_token", data.access_token);
+        localStorage.setItem("user_name", data.full_name);
+        localStorage.setItem("user_email", data.email);
+        localStorage.setItem("user_role", data.role);
 
         setIsLoggedIn(true);
       } else {
         setMessage(
           role === "coordinator"
             ? "Coordinator registration successful! You can now log in."
-            : "Student registration successful! You can now log in."
+            : "Student registration successful! You can now log in.",
         );
 
         setIsLogin(true);
@@ -460,9 +420,7 @@ function App() {
         setRole("student");
       }
     } catch (err) {
-      setError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
-      );
+      setError("Cannot connect to the backend. Make sure FastAPI is running.");
     }
   };
 
@@ -475,33 +433,28 @@ function App() {
     const token = localStorage.getItem("access_token");
 
     try {
-      const response = await fetch(
-        "http://localhost:8000/universities/",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            name: universityName,
-            location: universityLocation,
-            website: universityWebsite || null,
-          }),
-        }
-      );
+      const response = await fetch("http://localhost:8000/universities/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: universityName,
+          location: universityLocation,
+          website: universityWebsite || null,
+        }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        setUniversityError(
-          data.detail || "Failed to register university."
-        );
+        setUniversityError(data.detail || "Failed to register university.");
         return;
       }
 
       setUniversityMessage(
-        "University registration submitted successfully. It is now pending admin approval."
+        "University registration submitted successfully. It is now pending admin approval.",
       );
 
       setUniversityName("");
@@ -509,61 +462,57 @@ function App() {
       setUniversityWebsite("");
     } catch (err) {
       setUniversityError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
   const loadPrograms = async (universityId) => {
-  setProgramError("");
-  setProgramMessage("");
+    setProgramError("");
+    setProgramMessage("");
 
-  const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
 
-  try {
-    const response = await fetch(
-      `http://localhost:8000/programs/university/${universityId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await fetch(
+        `http://localhost:8000/programs/university/${universityId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setProgramError(
-        data.detail || "Failed to load programs."
       );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setProgramError(data.detail || "Failed to load programs.");
+        return;
+      }
+
+      setPrograms(data);
+    } catch (err) {
+      setProgramError(
+        "Cannot connect to the backend. Make sure FastAPI is running.",
+      );
+    }
+  };
+
+  const handleProgramSubmit = async (event) => {
+    event.preventDefault();
+
+    setProgramMessage("");
+    setProgramError("");
+
+    if (!selectedUniversityId) {
+      setProgramError("Please select a university.");
       return;
     }
 
-    setPrograms(data);
-  } catch (err) {
-    setProgramError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
+    const token = localStorage.getItem("access_token");
 
-const handleProgramSubmit = async (event) => {
-  event.preventDefault();
-
-  setProgramMessage("");
-  setProgramError("");
-
-  if (!selectedUniversityId) {
-    setProgramError("Please select a university.");
-    return;
-  }
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      "http://localhost:8000/programs/",
-      {
+    try {
+      const response = await fetch("http://localhost:8000/programs/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -575,92 +524,83 @@ const handleProgramSubmit = async (event) => {
           total_credits: Number(totalCredits),
           university_id: Number(selectedUniversityId),
         }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setProgramError(data.detail || "Failed to create program.");
+        return;
       }
-    );
 
-    const data = await response.json();
+      setProgramMessage("Program created successfully.");
 
-    if (!response.ok) {
+      setProgramName("");
+      setDegreeType("");
+      setTotalCredits("");
+
+      await loadPrograms(selectedUniversityId);
+    } catch (err) {
       setProgramError(
-        data.detail || "Failed to create program."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
-      return;
     }
+  };
+  const loadCourses = async (universityId) => {
+    setCourseError("");
+    setCourseMessage("");
 
-    setProgramMessage(
-      "Program created successfully."
-    );
+    const token = localStorage.getItem("access_token");
 
-    setProgramName("");
-    setDegreeType("");
-    setTotalCredits("");
-
-    await loadPrograms(selectedUniversityId);
-  } catch (err) {
-    setProgramError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
-const loadCourses = async (universityId) => {
-  setCourseError("");
-  setCourseMessage("");
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/courses/university/${universityId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await fetch(
+        `http://localhost:8000/courses/university/${universityId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setCourseError(
-        data.detail || "Failed to load courses."
       );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setCourseError(data.detail || "Failed to load courses.");
+        return;
+      }
+
+      setCourses(data);
+    } catch (err) {
+      setCourseError(
+        "Cannot connect to the backend. Make sure FastAPI is running.",
+      );
+    }
+  };
+
+  const loadPrerequisiteCourses = async () => {
+    if (!selectedCourseUniversityId) {
+      setCourses([]);
       return;
     }
 
-    setCourses(data);
-  } catch (err) {
-    setCourseError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
+    await loadCourses(selectedCourseUniversityId);
+  };
+  const handleCourseSubmit = async (event) => {
+    event.preventDefault();
 
-const loadPrerequisiteCourses = async () => {
-  if (!selectedCourseUniversityId) {
-    setCourses([]);
-    return;
-  }
+    setCourseMessage("");
+    setCourseError("");
 
-  await loadCourses(selectedCourseUniversityId);
-};
-const handleCourseSubmit = async (event) => {
-  event.preventDefault();
+    if (!selectedUniversityId) {
+      setCourseError("Please enter a university ID.");
+      return;
+    }
 
-  setCourseMessage("");
-  setCourseError("");
+    const token = localStorage.getItem("access_token");
 
-  if (!selectedUniversityId) {
-    setCourseError("Please enter a university ID.");
-    return;
-  }
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      "http://localhost:8000/courses/",
-      {
+    try {
+      const response = await fetch("http://localhost:8000/courses/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -673,102 +613,91 @@ const handleCourseSubmit = async (event) => {
           description: courseDescription || null,
           university_id: Number(selectedUniversityId),
         }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setCourseError(data.detail || "Failed to create course.");
+        return;
       }
-    );
 
-    const data = await response.json();
+      setCourseMessage("Course created successfully.");
 
-    if (!response.ok) {
+      setCourseCode("");
+      setCourseName("");
+      setCourseCredits("");
+      setCourseDescription("");
+
+      await loadCourses(selectedCourseUniversityId);
+    } catch (err) {
       setCourseError(
-        data.detail || "Failed to create course."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
+    }
+  };
+
+  const loadPrerequisites = async (courseId) => {
+    setPrerequisiteError("");
+    setPrerequisiteMessage("");
+    setPrerequisites([]);
+
+    if (!courseId) {
       return;
     }
 
-    setCourseMessage(
-      "Course created successfully."
-    );
+    const token = localStorage.getItem("access_token");
 
-    setCourseCode("");
-    setCourseName("");
-    setCourseCredits("");
-    setCourseDescription("");
-
-    await loadCourses(selectedCourseUniversityId);
-  } catch (err) {
-    setCourseError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
-
-const loadPrerequisites = async (courseId) => {
-  setPrerequisiteError("");
-  setPrerequisiteMessage("");
-  setPrerequisites([]);
-
-  if (!courseId) {
-    return;
-  }
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/prerequisites/course/${courseId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await fetch(
+        `http://localhost:8000/prerequisites/course/${courseId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setPrerequisiteError(
-        data.detail || "Failed to load prerequisites."
       );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setPrerequisiteError(data.detail || "Failed to load prerequisites.");
+        return;
+      }
+
+      setPrerequisites(data);
+    } catch (err) {
+      setPrerequisiteError(
+        "Cannot connect to the backend. Make sure FastAPI is running.",
+      );
+    }
+  };
+  const handleAddPrerequisite = async (event) => {
+    event.preventDefault();
+
+    setPrerequisiteMessage("");
+    setPrerequisiteError("");
+
+    if (!selectedCourseId) {
+      setPrerequisiteError("Please select a course.");
       return;
     }
 
-    setPrerequisites(data);
-  } catch (err) {
-    setPrerequisiteError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
-const handleAddPrerequisite = async (event) => {
-  event.preventDefault();
+    if (!selectedRequiredCourseId) {
+      setPrerequisiteError("Please select a required course.");
+      return;
+    }
 
-  setPrerequisiteMessage("");
-  setPrerequisiteError("");
+    if (selectedCourseId === selectedRequiredCourseId) {
+      setPrerequisiteError("A course cannot be its own prerequisite.");
+      return;
+    }
 
-  if (!selectedCourseId) {
-    setPrerequisiteError("Please select a course.");
-    return;
-  }
+    const token = localStorage.getItem("access_token");
 
-  if (!selectedRequiredCourseId) {
-    setPrerequisiteError("Please select a required course.");
-    return;
-  }
-
-  if (selectedCourseId === selectedRequiredCourseId) {
-    setPrerequisiteError(
-      "A course cannot be its own prerequisite."
-    );
-    return;
-  }
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      "http://localhost:8000/prerequisites/",
-      {
+    try {
+      const response = await fetch("http://localhost:8000/prerequisites/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -779,172 +708,147 @@ const handleAddPrerequisite = async (event) => {
           required_course_id: Number(selectedRequiredCourseId),
           minimum_grade: minimumGrade || null,
         }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setPrerequisiteError(data.detail || "Failed to create prerequisite.");
+        return;
       }
-    );
 
-    const data = await response.json();
+      setPrerequisiteMessage("Prerequisite added successfully.");
 
-    if (!response.ok) {
+      setMinimumGrade("");
+
+      await loadPrerequisites(selectedCourseId);
+    } catch (err) {
       setPrerequisiteError(
-        data.detail || "Failed to create prerequisite."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
+    }
+  };
+
+  const handleAddCourseToProgram = async (courseId) => {
+    setCourseMessage("");
+    setCourseError("");
+
+    const programId = selectedProgramId[courseId];
+
+    if (!programId) {
+      setCourseError("Please enter a program ID for this course.");
       return;
     }
 
-    setPrerequisiteMessage(
-      "Prerequisite added successfully."
-    );
+    const course = courses.find((item) => item.id === courseId);
 
-    setMinimumGrade("");
+    if (!course) {
+      setCourseError("Course not found.");
+      return;
+    }
 
-    await loadPrerequisites(selectedCourseId);
-  } catch (err) {
-    setPrerequisiteError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
+    const token = localStorage.getItem("access_token");
 
-
-const handleAddCourseToProgram = async (
-  courseId
-) => {
-  setCourseMessage("");
-  setCourseError("");
-
-  const programId = selectedProgramId[courseId];
-
-  if (!programId) {
-    setCourseError(
-      "Please enter a program ID for this course."
-    );
-    return;
-  }
-
-  const course = courses.find(
-    (item) => item.id === courseId
-  );
-
-  if (!course) {
-    setCourseError(
-      "Course not found."
-    );
-    return;
-  }
-
-  const token = localStorage.getItem(
-    "access_token"
-  );
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/courses/${course.id}/programs/${programId}`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await fetch(
+        `http://localhost:8000/courses/${course.id}/programs/${programId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setCourseError(data.detail || "Failed to add course to program.");
+        return;
       }
-    );
 
-    const data = await response.json();
-
-    if (!response.ok) {
+      setCourseMessage(
+        `${course.code} added to program ${programId} successfully.`,
+      );
+    } catch (err) {
       setCourseError(
-        data.detail ||
-          "Failed to add course to program."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
+    }
+  };
+
+  const loadCourseOfferings = async (universityId) => {
+    if (!universityId) {
+      setCourseOfferings([]);
       return;
     }
 
-    setCourseMessage(
-      `${course.code} added to program ${programId} successfully.`
-    );
-  } catch (err) {
-    setCourseError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
+    const token = localStorage.getItem("access_token");
 
-const loadCourseOfferings = async (universityId) => {
-  if (!universityId) {
-    setCourseOfferings([]);
-    return;
-  }
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/course-offerings/university/${universityId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await fetch(
+        `http://localhost:8000/course-offerings/university/${universityId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setOfferingError(
-        data.detail || "Failed to load course offerings."
       );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setOfferingError(data.detail || "Failed to load course offerings.");
+        return;
+      }
+
+      setCourseOfferings(data);
+    } catch (err) {
+      setOfferingError("Cannot connect to the backend.");
+    }
+  };
+  const loadUniversityPolicies = async (universityId) => {
+    if (!universityId) {
+      setUniversityPolicies([]);
       return;
     }
+    const token = localStorage.getItem("access_token");
 
-    setCourseOfferings(data);
-  } catch (err) {
-    setOfferingError(
-      "Cannot connect to the backend."
-    );
-  }
-};
-const loadUniversityPolicies = async (universityId) => {
-  if (!universityId) {
-    setUniversityPolicies([]);
-    return;
-  }
-  const token = localStorage.getItem("access_token");
+    try {
+      setPolicyError("");
 
-  try {
+      const response = await fetch(
+        `http://localhost:8000/policies/university/${universityId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to load university policies.");
+      }
+
+      setUniversityPolicies(data);
+    } catch (error) {
+      setUniversityPolicies([]);
+      setPolicyError(error.message);
+    }
+  };
+
+  const handleCreatePolicy = async (event) => {
+    event.preventDefault();
+
+    setPolicyMessage("");
     setPolicyError("");
 
-    const response = await fetch(
-      `http://localhost:8000/policies/university/${universityId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+    const token = localStorage.getItem("access_token");
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.detail || "Failed to load university policies.");
-    }
-
-    setUniversityPolicies(data);
-  } catch (error) {
-    setUniversityPolicies([]);
-    setPolicyError(error.message);
-  }
-};
-
-const handleCreatePolicy = async (event) => {
-  event.preventDefault();
-
-  setPolicyMessage("");
-  setPolicyError("");
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      "http://localhost:8000/policies/",
-      {
+    try {
+      const response = await fetch("http://localhost:8000/policies/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -952,95 +856,88 @@ const handleCreatePolicy = async (event) => {
         },
         body: JSON.stringify({
           university_id: Number(policyUniversityId),
-          program_id: policyProgramId
-            ? Number(policyProgramId)
-            : null,
+          program_id: policyProgramId ? Number(policyProgramId) : null,
           policy_name: policyName,
           policy_value: policyValue,
           description: policyDescription || null,
         }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const errorMessage =
+          typeof data.detail === "string"
+            ? data.detail
+            : JSON.stringify(data.detail);
+
+        throw new Error(errorMessage || "Failed to create policy.");
       }
-    );
 
-    const data = await response.json();
+      setPolicyMessage("Policy created successfully.");
+      setPolicyName("");
+      setPolicyValue("");
+      setPolicyDescription("");
 
-    if (!response.ok) {
-      const errorMessage =
-        typeof data.detail === "string"
-          ? data.detail
-          : JSON.stringify(data.detail);
-
-      throw new Error(
-        errorMessage || "Failed to create policy."
-      );
+      await loadUniversityPolicies(policyUniversityId);
+    } catch (error) {
+      setPolicyError(error.message);
     }
+  };
+  const handleCreateCourseOffering = async () => {
+    setOfferingMessage("");
+    setOfferingError("");
 
-    setPolicyMessage("Policy created successfully.");
-    setPolicyName("");
-    setPolicyValue("");
-    setPolicyDescription("");
-
-    await loadUniversityPolicies(policyUniversityId);
-  } catch (error) {
-    setPolicyError(error.message);
-  }
-};
-const handleCreateCourseOffering = async () => {
-  setOfferingMessage("");
-  setOfferingError("");
-
-  if (!offeringUniversityId) {
-    setOfferingError("Please enter a university ID.");
-    return;
-  }
-
-  if (!selectedOfferingCourseId) {
-    setOfferingError("Please select a course.");
-    return;
-  }
-
-  const token = localStorage.getItem("access_token");
-
-  const params = new URLSearchParams({
-    course_id: selectedOfferingCourseId,
-    term: offeringTerm,
-    academic_year: offeringAcademicYear,
-    is_available: offeringAvailable,
-  });
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/course-offerings/?${params.toString()}`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setOfferingError(
-        data.detail || "Failed to create course offering."
-      );
+    if (!offeringUniversityId) {
+      setOfferingError("Please enter a university ID.");
       return;
     }
 
-    setOfferingMessage(
-      `${data.course_code} offered in ${data.term} ${data.academic_year} successfully.`
-    );
+    if (!selectedOfferingCourseId) {
+      setOfferingError("Please select a course.");
+      return;
+    }
 
-    await loadCourseOfferings(offeringUniversityId);
-  } catch (err) {
-    setOfferingError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
-  
-const handleLogout = () => {
+    const token = localStorage.getItem("access_token");
+
+    const params = new URLSearchParams({
+      course_id: selectedOfferingCourseId,
+      term: offeringTerm,
+      academic_year: offeringAcademicYear,
+      is_available: offeringAvailable,
+    });
+
+    try {
+      const response = await fetch(
+        `http://localhost:8000/course-offerings/?${params.toString()}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setOfferingError(data.detail || "Failed to create course offering.");
+        return;
+      }
+
+      setOfferingMessage(
+        `${data.course_code} offered in ${data.term} ${data.academic_year} successfully.`,
+      );
+
+      await loadCourseOfferings(offeringUniversityId);
+    } catch (err) {
+      setOfferingError(
+        "Cannot connect to the backend. Make sure FastAPI is running.",
+      );
+    }
+  };
+
+  const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("user_name");
     localStorage.removeItem("user_email");
@@ -1067,16 +964,13 @@ const handleLogout = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        setAdminError(
-          data.detail ||
-            "Failed to load pending universities."
-        );
+        setAdminError(data.detail || "Failed to load pending universities.");
         return;
       }
 
@@ -1084,7 +978,7 @@ const handleLogout = () => {
       setShowPendingUniversities(true);
     } catch (err) {
       setAdminError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
@@ -1102,30 +996,24 @@ const handleLogout = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        setAdminError(
-          data.detail ||
-            "Failed to approve university."
-        );
+        setAdminError(data.detail || "Failed to approve university.");
         return;
       }
 
       setPendingUniversities((universities) =>
-        universities.filter(
-          (university) =>
-            university.id !== universityId
-        )
+        universities.filter((university) => university.id !== universityId),
       );
 
       alert("University approved successfully.");
     } catch (err) {
       setAdminError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
@@ -1134,7 +1022,7 @@ const handleLogout = () => {
     setAdminError("");
 
     const reason = window.prompt(
-      "Enter a reason for rejecting this university:"
+      "Enter a reason for rejecting this university:",
     );
 
     if (reason === null) {
@@ -1155,35 +1043,29 @@ const handleLogout = () => {
           body: JSON.stringify({
             rejection_reason: reason,
           }),
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        setAdminError(
-          data.detail ||
-            "Failed to reject university."
-        );
+        setAdminError(data.detail || "Failed to reject university.");
         return;
       }
 
       setPendingUniversities((universities) =>
-        universities.filter(
-          (university) =>
-            university.id !== universityId
-        )
+        universities.filter((university) => university.id !== universityId),
       );
 
       alert("University rejected.");
     } catch (err) {
       setAdminError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
 
-// Student Dashboard functions go HERE
+  // Student Dashboard functions go HERE
 
   const loadStudentProfile = async () => {
     setStudentDashboardError("");
@@ -1191,21 +1073,18 @@ const handleLogout = () => {
     const token = localStorage.getItem("access_token");
 
     try {
-      const response = await fetch(
-        "http://localhost:8000/students/profile",
-        {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch("http://localhost:8000/students/profile", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
         setStudentDashboardError(
-          data.detail || "Failed to load student profile."
+          data.detail || "Failed to load student profile.",
         );
         return;
       }
@@ -1213,48 +1092,45 @@ const handleLogout = () => {
       setStudentProfile(data);
     } catch (err) {
       setStudentDashboardError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
 
-
   const loadStudentRequirements = async (programId) => {
-  setRequirementsError("");
+    setRequirementsError("");
 
-  const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
 
-  if (!token) {
-    setRequirementsError("You are not logged in.");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `http://localhost:8000/requirements/program/${programId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.detail || "Failed to load degree requirements."
-      );
+    if (!token) {
+      setRequirementsError("You are not logged in.");
+      return;
     }
 
-    setRequirements(data);
-  } catch (err) {
-    setRequirementsError(
-      err.message || "Failed to load degree requirements."
-    );
-  }
-};
+    try {
+      const response = await fetch(
+        `http://localhost:8000/requirements/program/${programId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to load degree requirements.");
+      }
+
+      setRequirements(data);
+    } catch (err) {
+      setRequirementsError(
+        err.message || "Failed to load degree requirements.",
+      );
+    }
+  };
 
   const loadStudentCourses = async (universityId) => {
     setStudentDashboardError("");
@@ -1269,22 +1145,20 @@ const handleLogout = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        setStudentDashboardError(
-          data.detail || "Failed to load courses."
-        );
+        setStudentDashboardError(data.detail || "Failed to load courses.");
         return;
       }
 
       setStudentCourses(data);
     } catch (err) {
       setStudentDashboardError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
@@ -1302,14 +1176,14 @@ const handleLogout = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
         setStudentDashboardError(
-          data.detail || "Failed to load completed courses."
+          data.detail || "Failed to load completed courses.",
         );
         return;
       }
@@ -1317,11 +1191,10 @@ const handleLogout = () => {
       setCompletedCourses(data);
     } catch (err) {
       setStudentDashboardError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
-
 
   const loadInProgressCourses = async () => {
     setStudentDashboardError("");
@@ -1336,14 +1209,14 @@ const handleLogout = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
         setStudentDashboardError(
-          data.detail || "Failed to load in-progress courses."
+          data.detail || "Failed to load in-progress courses.",
         );
         return;
       }
@@ -1351,7 +1224,7 @@ const handleLogout = () => {
       setInProgressCourses(data);
     } catch (err) {
       setStudentDashboardError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
@@ -1392,20 +1265,20 @@ const handleLogout = () => {
             semester: inProgressCourseSemester,
             academic_year: Number(inProgressCourseYear),
           }),
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
         setStudentDashboardError(
-          data.detail || "Failed to add in-progress course."
+          data.detail || "Failed to add in-progress course.",
         );
         return;
       }
 
       setStudentDashboardMessage(
-        `${data.course_code} added to in-progress courses.`
+        `${data.course_code} added to in-progress courses.`,
       );
 
       setInProgressCourseId("");
@@ -1415,7 +1288,7 @@ const handleLogout = () => {
       loadInProgressCourses();
     } catch (err) {
       setStudentDashboardError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
@@ -1450,20 +1323,20 @@ const handleLogout = () => {
               ? Number(completedCourseYear)
               : null,
           }),
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
         setStudentDashboardError(
-          data.detail || "Failed to add completed course."
+          data.detail || "Failed to add completed course.",
         );
         return;
       }
 
       setStudentDashboardMessage(
-        `${data.course_code} added to completed courses.`
+        `${data.course_code} added to completed courses.`,
       );
 
       setCompletedCourseId("");
@@ -1474,11 +1347,10 @@ const handleLogout = () => {
       loadCompletedCourses();
     } catch (err) {
       setStudentDashboardError(
-        "Cannot connect to the backend. Make sure FastAPI is running."
+        "Cannot connect to the backend. Make sure FastAPI is running.",
       );
     }
   };
-
 
   useEffect(() => {
     if (isLoggedIn && localStorage.getItem("user_role") === "student") {
@@ -1489,34 +1361,25 @@ const handleLogout = () => {
   }, [isLoggedIn]);
 
   useEffect(() => {
-  if (
-    isLoggedIn &&
-    localStorage.getItem("user_role") === "coordinator"
-  ) {
-    loadCoordinatorUniversities();
-  }
-}, [isLoggedIn]);
+    if (isLoggedIn && localStorage.getItem("user_role") === "coordinator") {
+      loadCoordinatorUniversities();
+    }
+  }, [isLoggedIn]);
 
   useEffect(() => {
-  if (
-    studentProfile &&
-    studentProfile.university_id
-  ) {
-    loadStudentCourses(studentProfile.university_id);
-  }
+    if (studentProfile && studentProfile.university_id) {
+      loadStudentCourses(studentProfile.university_id);
+    }
 
-  if (studentProfile?.program_id) {
-    loadStudentRequirements(studentProfile.program_id);
-  }
-}, [studentProfile]);
-
+    if (studentProfile?.program_id) {
+      loadStudentRequirements(studentProfile.program_id);
+    }
+  }, [studentProfile]);
 
   if (isLoggedIn) {
-    const userName =
-      localStorage.getItem("user_name") || "Student";
+    const userName = localStorage.getItem("user_name") || "Student";
 
-    const userRole =
-      localStorage.getItem("user_role") || "student";
+    const userRole = localStorage.getItem("user_role") || "student";
 
     /*
      * ============================
@@ -1527,19 +1390,12 @@ const handleLogout = () => {
       return (
         <div className="dashboard">
           <nav className="navbar">
-            <div className="brand">
-              🎓 Student Course Planner
-            </div>
+            <div className="brand">🎓 Student Course Planner</div>
 
             <div className="nav-right">
-              <span className="user-role">
-                Platform Admin
-              </span>
+              <span className="user-role">Platform Admin</span>
 
-              <button
-                className="logout-button"
-                onClick={handleLogout}
-              >
+              <button className="logout-button" onClick={handleLogout}>
                 Logout
               </button>
             </div>
@@ -1550,125 +1406,86 @@ const handleLogout = () => {
               <h1>Platform Admin Dashboard</h1>
 
               <p>
-                Review and manage university registrations
-                submitted by coordinators.
+                Review and manage university registrations submitted by
+                coordinators.
               </p>
             </div>
 
             <div className="dashboard-card">
-              <div className="card-icon">
-                🏫
-              </div>
+              <div className="card-icon">🏫</div>
 
               <h2>University Approvals</h2>
 
               <p>
-                View pending university registrations and
-                approve or reject them.
+                View pending university registrations and approve or reject
+                them.
               </p>
 
-              <button
-                className="card-button"
-                onClick={loadPendingUniversities}
-              >
+              <button className="card-button" onClick={loadPendingUniversities}>
                 Review Universities
               </button>
             </div>
 
-            {adminError && (
-              <div className="error-message">
-                {adminError}
-              </div>
-            )}
+            {adminError && <div className="error-message">{adminError}</div>}
 
             {showPendingUniversities && (
-              <div
-                className="dashboard-card"
-                style={{ marginTop: "25px" }}
-              >
+              <div className="dashboard-card" style={{ marginTop: "25px" }}>
                 <h2>Pending Universities</h2>
 
                 {pendingUniversities.length === 0 ? (
                   <p>
-                    There are currently no pending
-                    university registrations.
+                    There are currently no pending university registrations.
                   </p>
                 ) : (
                   <div>
-                    {pendingUniversities.map(
-                      (university) => (
+                    {pendingUniversities.map((university) => (
+                      <div
+                        key={university.id}
+                        style={{
+                          border: "1px solid #ddd",
+                          borderRadius: "10px",
+                          padding: "20px",
+                          marginTop: "15px",
+                        }}
+                      >
+                        <h3>{university.name}</h3>
+
+                        <p>
+                          <strong>Location:</strong> {university.location}
+                        </p>
+
+                        <p>
+                          <strong>Website:</strong>{" "}
+                          {university.website || "Not provided"}
+                        </p>
+
+                        <p>
+                          <strong>Status:</strong> {university.approval_status}
+                        </p>
+
                         <div
-                          key={university.id}
                           style={{
-                            border:
-                              "1px solid #ddd",
-                            borderRadius:
-                              "10px",
-                            padding: "20px",
-                            marginTop:
-                              "15px",
+                            display: "flex",
+                            gap: "10px",
+                            marginTop: "15px",
                           }}
                         >
-                          <h3>
-                            {university.name}
-                          </h3>
-
-                          <p>
-                            <strong>
-                              Location:
-                            </strong>{" "}
-                            {university.location}
-                          </p>
-
-                          <p>
-                            <strong>
-                              Website:
-                            </strong>{" "}
-                            {university.website ||
-                              "Not provided"}
-                          </p>
-
-                          <p>
-                            <strong>
-                              Status:
-                            </strong>{" "}
-                            {university.approval_status}
-                          </p>
-
-                          <div
-                            style={{
-                              display:
-                                "flex",
-                              gap: "10px",
-                              marginTop:
-                                "15px",
-                            }}
+                          <button
+                            className="card-button"
+                            onClick={() => approveUniversity(university.id)}
                           >
-                            <button
-                              className="card-button"
-                              onClick={() =>
-                                approveUniversity(
-                                  university.id
-                                )
-                              }
-                            >
-                              Approve
-                            </button>
+                            Approve
+                          </button>
 
-                            <button
-                              className="card-button"
-                              onClick={() =>
-                                rejectUniversity(
-                                  university.id
-                                )
-                              }
-                            >
-                              Reject
-                            </button>
-                          </div>
+                          <button
+                            className="card-button"
+                            onClick={() => rejectUniversity(university.id)}
+                          >
+                            Reject
+                          </button>
                         </div>
-                      )
-                    )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -1683,26 +1500,16 @@ const handleLogout = () => {
      * COORDINATOR UNIVERSITY FORM
      * ============================
      */
-    if (
-      userRole === "coordinator" &&
-      showUniversityForm
-    ) {
+    if (userRole === "coordinator" && showUniversityForm) {
       return (
         <div className="dashboard">
           <nav className="navbar">
-            <div className="brand">
-              🎓 Student Course Planner
-            </div>
+            <div className="brand">🎓 Student Course Planner</div>
 
             <div className="nav-right">
-              <span className="user-role">
-                University Coordinator
-              </span>
+              <span className="user-role">University Coordinator</span>
 
-              <button
-                className="logout-button"
-                onClick={handleLogout}
-              >
+              <button className="logout-button" onClick={handleLogout}>
                 Logout
               </button>
             </div>
@@ -1712,46 +1519,31 @@ const handleLogout = () => {
             <div className="welcome-section">
               <h1>Register University</h1>
 
-              <p>
-                Submit your university for platform
-                admin approval.
-              </p>
+              <p>Submit your university for platform admin approval.</p>
             </div>
 
             <div className="dashboard-card university-form-card">
-              <form
-                onSubmit={handleUniversitySubmit}
-              >
+              <form onSubmit={handleUniversitySubmit}>
                 <div className="form-group">
-                  <label>
-                    University Name
-                  </label>
+                  <label>University Name</label>
 
                   <input
                     type="text"
                     value={universityName}
-                    onChange={(event) =>
-                      setUniversityName(
-                        event.target.value
-                      )
-                    }
+                    onChange={(event) => setUniversityName(event.target.value)}
                     placeholder="Enter university name"
                     required
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    Location
-                  </label>
+                  <label>Location</label>
 
                   <input
                     type="text"
                     value={universityLocation}
                     onChange={(event) =>
-                      setUniversityLocation(
-                        event.target.value
-                      )
+                      setUniversityLocation(event.target.value)
                     }
                     placeholder="City, State"
                     required
@@ -1759,27 +1551,20 @@ const handleLogout = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    University Website
-                  </label>
+                  <label>University Website</label>
 
                   <input
                     type="url"
                     value={universityWebsite}
                     onChange={(event) =>
-                      setUniversityWebsite(
-                        event.target.value
-                      )
+                      setUniversityWebsite(event.target.value)
                     }
                     placeholder="https://www.example.edu"
                   />
                 </div>
 
                 <div className="form-actions">
-                  <button
-                    type="submit"
-                    className="submit-button"
-                  >
+                  <button type="submit" className="submit-button">
                     Submit University
                   </button>
 
@@ -1787,9 +1572,7 @@ const handleLogout = () => {
                     type="button"
                     className="card-button"
                     onClick={() => {
-                      setShowUniversityForm(
-                        false
-                      );
+                      setShowUniversityForm(false);
                       setUniversityMessage("");
                       setUniversityError("");
                     }}
@@ -1799,15 +1582,11 @@ const handleLogout = () => {
                 </div>
 
                 {universityMessage && (
-                  <div className="success-message">
-                    {universityMessage}
-                  </div>
+                  <div className="success-message">{universityMessage}</div>
                 )}
 
                 {universityError && (
-                  <div className="error-message">
-                    {universityError}
-                  </div>
+                  <div className="error-message">{universityError}</div>
                 )}
               </form>
             </div>
@@ -1822,23 +1601,15 @@ const handleLogout = () => {
      * ============================
      */
     if (userRole === "student") {
-
       return (
         <div className="dashboard">
           <nav className="navbar">
-            <div className="brand">
-              🎓 Student Course Planner
-            </div>
+            <div className="brand">🎓 Student Course Planner</div>
 
             <div className="nav-right">
-              <span className="user-role">
-                Student
-              </span>
+              <span className="user-role">Student</span>
 
-              <button
-                className="logout-button"
-                onClick={handleLogout}
-              >
+              <button className="logout-button" onClick={handleLogout}>
                 Logout
               </button>
             </div>
@@ -1848,21 +1619,15 @@ const handleLogout = () => {
             <div className="welcome-section">
               <h1>Student Dashboard</h1>
 
-              <p>
-                Manage your academic history and prepare your course plan.
-              </p>
+              <p>Manage your academic history and prepare your course plan.</p>
             </div>
 
             {studentDashboardMessage && (
-              <div className="success-message">
-                {studentDashboardMessage}
-              </div>
+              <div className="success-message">{studentDashboardMessage}</div>
             )}
 
             {studentDashboardError && (
-              <div className="error-message">
-                {studentDashboardError}
-              </div>
+              <div className="error-message">{studentDashboardError}</div>
             )}
 
             <div className="dashboard-card">
@@ -1894,28 +1659,21 @@ const handleLogout = () => {
               <h2>Completed Courses</h2>
 
               {completedCourses.length === 0 ? (
-                <p>
-                  No completed courses have been added yet.
-                </p>
+                <p>No completed courses have been added yet.</p>
               ) : (
                 <div className="course-list">
                   {completedCourses.map((course) => (
-                    <div
-                      key={course.id}
-                      className="course-card"
-                    >
+                    <div key={course.id} className="course-card">
                       <h3>
                         {course.course_code} - {course.course_name}
                       </h3>
 
                       <p>
-                        <strong>Credits:</strong>{" "}
-                        {course.credits}
+                        <strong>Credits:</strong> {course.credits}
                       </p>
 
                       <p>
-                        <strong>Grade:</strong>{" "}
-                        {course.grade || "Not provided"}
+                        <strong>Grade:</strong> {course.grade || "Not provided"}
                       </p>
 
                       <p>
@@ -1933,37 +1691,29 @@ const handleLogout = () => {
               )}
             </div>
 
-                        <div className="dashboard-card">
+            <div className="dashboard-card">
               <h2>In-Progress Courses</h2>
 
               {inProgressCourses.length === 0 ? (
-                <p>
-                  No in-progress courses have been added yet.
-                </p>
+                <p>No in-progress courses have been added yet.</p>
               ) : (
                 <div className="course-list">
                   {inProgressCourses.map((course) => (
-                    <div
-                      key={course.id}
-                      className="course-card"
-                    >
+                    <div key={course.id} className="course-card">
                       <h3>
                         {course.course_code} - {course.course_name}
                       </h3>
 
                       <p>
-                        <strong>Credits:</strong>{" "}
-                        {course.credits}
+                        <strong>Credits:</strong> {course.credits}
                       </p>
 
                       <p>
-                        <strong>Semester:</strong>{" "}
-                        {course.semester}
+                        <strong>Semester:</strong> {course.semester}
                       </p>
 
                       <p>
-                        <strong>Academic Year:</strong>{" "}
-                        {course.academic_year}
+                        <strong>Academic Year:</strong> {course.academic_year}
                       </p>
                     </div>
                   ))}
@@ -1976,28 +1726,19 @@ const handleLogout = () => {
 
               <form onSubmit={handleInProgressCourseSubmit}>
                 <div className="form-group">
-                  <label>
-                    Course
-                  </label>
+                  <label>Course</label>
 
                   <select
                     value={inProgressCourseId}
                     onChange={(event) =>
-                      setInProgressCourseId(
-                        event.target.value
-                      )
+                      setInProgressCourseId(event.target.value)
                     }
                     required
                   >
-                    <option value="">
-                      Select a course
-                    </option>
+                    <option value="">Select a course</option>
 
                     {studentCourses.map((course) => (
-                      <option
-                        key={course.id}
-                        value={course.id}
-                      >
+                      <option key={course.id} value={course.id}>
                         {course.code} - {course.name}
                       </option>
                     ))}
@@ -2005,53 +1746,35 @@ const handleLogout = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    Semester
-                  </label>
+                  <label>Semester</label>
 
                   <select
                     value={inProgressCourseSemester}
                     onChange={(event) =>
-                      setInProgressCourseSemester(
-                        event.target.value
-                      )
+                      setInProgressCourseSemester(event.target.value)
                     }
                     required
                   >
-                    <option value="">
-                      Select semester
-                    </option>
+                    <option value="">Select semester</option>
 
-                    <option value="Spring">
-                      Spring
-                    </option>
+                    <option value="Spring">Spring</option>
 
-                    <option value="Summer">
-                      Summer
-                    </option>
+                    <option value="Summer">Summer</option>
 
-                    <option value="Fall">
-                      Fall
-                    </option>
+                    <option value="Fall">Fall</option>
 
-                    <option value="Winter">
-                      Winter
-                    </option>
+                    <option value="Winter">Winter</option>
                   </select>
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    Academic Year
-                  </label>
+                  <label>Academic Year</label>
 
                   <input
                     type="number"
                     value={inProgressCourseYear}
                     onChange={(event) =>
-                      setInProgressCourseYear(
-                        event.target.value
-                      )
+                      setInProgressCourseYear(event.target.value)
                     }
                     placeholder="e.g. 2027"
                     min="2000"
@@ -2060,10 +1783,7 @@ const handleLogout = () => {
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="primary-button"
-                >
+                <button type="submit" className="primary-button">
                   Add In-Progress Course
                 </button>
               </form>
@@ -2073,28 +1793,19 @@ const handleLogout = () => {
 
               <form onSubmit={handleCompletedCourseSubmit}>
                 <div className="form-group">
-                  <label>
-                    Course
-                  </label>
+                  <label>Course</label>
 
                   <select
                     value={completedCourseId}
                     onChange={(event) =>
-                      setCompletedCourseId(
-                        event.target.value
-                      )
+                      setCompletedCourseId(event.target.value)
                     }
                     required
                   >
-                    <option value="">
-                      Select a course
-                    </option>
+                    <option value="">Select a course</option>
 
                     {studentCourses.map((course) => (
-                      <option
-                        key={course.id}
-                        value={course.id}
-                      >
+                      <option key={course.id} value={course.id}>
                         {course.code} - {course.name}
                       </option>
                     ))}
@@ -2102,17 +1813,13 @@ const handleLogout = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    Grade
-                  </label>
+                  <label>Grade</label>
 
                   <input
                     type="text"
                     value={completedCourseGrade}
                     onChange={(event) =>
-                      setCompletedCourseGrade(
-                        event.target.value
-                      )
+                      setCompletedCourseGrade(event.target.value)
                     }
                     placeholder="e.g. A"
                     maxLength={10}
@@ -2120,48 +1827,30 @@ const handleLogout = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    Semester
-                  </label>
+                  <label>Semester</label>
 
                   <select
                     value={completedCourseSemester}
                     onChange={(event) =>
-                      setCompletedCourseSemester(
-                        event.target.value
-                      )
+                      setCompletedCourseSemester(event.target.value)
                     }
                   >
-                    <option value="">
-                      Select semester
-                    </option>
-                    <option value="Spring">
-                      Spring
-                    </option>
-                    <option value="Summer">
-                      Summer
-                    </option>
-                    <option value="Fall">
-                      Fall
-                    </option>
-                    <option value="Winter">
-                      Winter
-                    </option>
+                    <option value="">Select semester</option>
+                    <option value="Spring">Spring</option>
+                    <option value="Summer">Summer</option>
+                    <option value="Fall">Fall</option>
+                    <option value="Winter">Winter</option>
                   </select>
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    Academic Year
-                  </label>
+                  <label>Academic Year</label>
 
                   <input
                     type="number"
                     value={completedCourseYear}
                     onChange={(event) =>
-                      setCompletedCourseYear(
-                        event.target.value
-                      )
+                      setCompletedCourseYear(event.target.value)
                     }
                     placeholder="e.g. 2026"
                     min="2000"
@@ -2169,27 +1858,20 @@ const handleLogout = () => {
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="primary-button"
-                >
+                <button type="submit" className="primary-button">
                   Add Completed Course
                 </button>
               </form>
             </div>
-                        <div className="dashboard-card">
+            <div className="dashboard-card">
               <h2>Degree Requirements</h2>
 
               {requirementsError && (
-                <p className="error-message">
-                  {requirementsError}
-                </p>
+                <p className="error-message">{requirementsError}</p>
               )}
 
               {!requirements && !requirementsError && (
-                <p>
-                  Loading degree requirements...
-                </p>
+                <p>Loading degree requirements...</p>
               )}
 
               {requirements && (
@@ -2209,34 +1891,19 @@ const handleLogout = () => {
 
                   {requirements.children &&
                     requirements.children.map((category) => (
-                      <div
-                        key={category.id}
-                        className="requirement-category"
-                      >
+                      <div key={category.id} className="requirement-category">
                         <h4>{category.name}</h4>
 
                         {category.credits_required && (
-                          <p>
-                            Required Credits:{" "}
-                            {category.credits_required}
-                          </p>
+                          <p>Required Credits: {category.credits_required}</p>
                         )}
 
                         {category.children &&
                           category.children.map((course) => (
-                            <div
-                              key={course.id}
-                              className="requirement-course"
-                            >
-                              <strong>
-                                {course.course?.code}
-                              </strong>{" "}
-                              - {course.course?.name}
-
-                              <span>
-                                {" "}
-                                ({course.course?.credits} credits)
-                              </span>
+                            <div key={course.id} className="requirement-course">
+                              <strong>{course.course?.code}</strong> -{" "}
+                              {course.course?.name}
+                              <span> ({course.course?.credits} credits)</span>
                             </div>
                           ))}
                       </div>
@@ -2252,17 +1919,11 @@ const handleLogout = () => {
 
                 <select
                   value={planStrategy}
-                  onChange={(event) =>
-                    setPlanStrategy(event.target.value)
-                  }
+                  onChange={(event) => setPlanStrategy(event.target.value)}
                 >
-                  <option value="fastest">
-                    Fastest Graduation
-                  </option>
+                  <option value="fastest">Fastest Graduation</option>
 
-                  <option value="balanced">
-                    Balanced Workload
-                  </option>
+                  <option value="balanced">Balanced Workload</option>
                 </select>
               </div>
 
@@ -2285,9 +1946,7 @@ const handleLogout = () => {
 
                 <select
                   value={startTerm}
-                  onChange={(event) =>
-                    setStartTerm(event.target.value)
-                  }
+                  onChange={(event) => setStartTerm(event.target.value)}
                 >
                   <option value="">Select start term</option>
                   <option value="Spring">Spring</option>
@@ -2302,9 +1961,7 @@ const handleLogout = () => {
                 <input
                   type="number"
                   value={startYear}
-                  onChange={(event) =>
-                    setStartYear(event.target.value)
-                  }
+                  onChange={(event) => setStartYear(event.target.value)}
                   min="2020"
                   max="2100"
                 />
@@ -2316,21 +1973,15 @@ const handleLogout = () => {
                 onClick={generateStudyPlan}
                 disabled={isGeneratingPlan}
               >
-                {isGeneratingPlan
-                  ? "Generating..."
-                  : "Generate Study Plan"}
+                {isGeneratingPlan ? "Generating..." : "Generate Study Plan"}
               </button>
 
               {studyPlanMessage && (
-                <p className="success-message">
-                  {studyPlanMessage}
-                </p>
+                <p className="success-message">{studyPlanMessage}</p>
               )}
 
               {studyPlanError && (
-                <p className="error-message">
-                  {studyPlanError}
-                </p>
+                <p className="error-message">{studyPlanError}</p>
               )}
 
               {studyPlan.length > 0 && (
@@ -2343,8 +1994,7 @@ const handleLogout = () => {
                       className="semester-card"
                     >
                       <h4>
-                        Semester {semester.semester} —{" "}
-                        {semester.term}{" "}
+                        Semester {semester.semester} — {semester.term}{" "}
                         {semester.academic_year}
                       </h4>
 
@@ -2357,8 +2007,7 @@ const handleLogout = () => {
                       ))}
 
                       <p>
-                        <strong>Total Credits:</strong>{" "}
-                        {semester.total_credits}
+                        <strong>Total Credits:</strong> {semester.total_credits}
                       </p>
                     </div>
                   ))}
@@ -2367,813 +2016,620 @@ const handleLogout = () => {
             </div>
           </main>
         </div>
-       );
-     }
- /*
- * ============================
- * PROGRAM MANAGEMENT
- * ============================
- */
-if (
-  userRole === "coordinator" &&
-  showProgramManagement
-) {
-const loadStudentProfile = async () => {
-  setStudentDashboardError("");
-
-  const token = localStorage.getItem("access_token");
-
-  try {
-    const response = await fetch(
-      "http://localhost:8000/students/profile",
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setStudentDashboardError(
-        data.detail || "Failed to load student profile."
       );
-      return;
     }
+    /*
+     * ============================
+     * PROGRAM MANAGEMENT
+     * ============================
+     */
+    if (userRole === "coordinator" && showProgramManagement) {
+      const loadStudentProfile = async () => {
+        setStudentDashboardError("");
 
-    setStudentProfile(data);
-  } catch (err) {
-    setStudentDashboardError(
-      "Cannot connect to the backend. Make sure FastAPI is running."
-    );
-  }
-};
-  
+        const token = localStorage.getItem("access_token");
 
+        try {
+          const response = await fetch(
+            "http://localhost:8000/students/profile",
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          );
 
-return (
-    <div className="dashboard">
-      <nav className="navbar">
-        <div className="brand">
-          🎓 Student Course Planner
-        </div>
+          const data = await response.json();
 
-        <div className="nav-right">
-          <span className="user-role">
-            University Coordinator
-          </span>
+          if (!response.ok) {
+            setStudentDashboardError(
+              data.detail || "Failed to load student profile.",
+            );
+            return;
+          }
 
-          <button
-            className="logout-button"
-            onClick={handleLogout}
-          >
-            Logout
-          </button>
-        </div>
-      </nav>
-
-      <main className="dashboard-content">
-        <div className="welcome-section">
-          <h1>Programs & Courses</h1>
-
-          <p>
-            Create and manage academic programs
-            for your approved university.
-          </p>
-        </div>
-
-        <div className="dashboard-card university-form-card">
-          <h2>Add New Program</h2>
-
-          <form onSubmit={handleProgramSubmit}>
-            <div className="form-group">
-              <label>
-                University ID
-              </label>
-
-              <input
-                type="number"
-                value={selectedUniversityId}
-                onChange={(event) => {
-                  setSelectedUniversityId(
-                    event.target.value
-                  );
-
-                  if (event.target.value) {
-                    loadPrograms(
-                      event.target.value
-                    );
-                  } else {
-                    setPrograms([]);
-                  }
-                }}
-                placeholder="Enter university ID"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                Program Name
-              </label>
-
-              <input
-                type="text"
-                value={programName}
-                onChange={(event) =>
-                  setProgramName(
-                    event.target.value
-                  )
-                }
-                placeholder="e.g. MS Computer Science"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                Degree Type
-              </label>
-
-              <input
-                type="text"
-                value={degreeType}
-                onChange={(event) =>
-                  setDegreeType(
-                    event.target.value
-                  )
-                }
-                placeholder="e.g. MS"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                Total Credits
-              </label>
-
-              <input
-                type="number"
-                min="1"
-                value={totalCredits}
-                onChange={(event) =>
-                  setTotalCredits(
-                    event.target.value
-                  )
-                }
-                placeholder="e.g. 30"
-                required
-              />
-            </div>
-
-            <div className="form-actions">
-              <button
-                type="submit"
-                className="submit-button"
-              >
-                Create Program
-              </button>
-
-              <button
-                type="button"
-                className="card-button"
-                onClick={() => {
-                  setShowProgramManagement(
-                    false
-                  );
-                  setProgramMessage("");
-                  setProgramError("");
-                  setPrograms([]);
-                }}
-              >
-                Back to Dashboard
-              </button>
-            </div>
-          </form>
-
-          {programMessage && (
-            <div className="success-message">
-              {programMessage}
-            </div>
-          )}
-
-          {programError && (
-            <div className="error-message">
-              {programError}
-            </div>
-          )}
-        </div>
-
-        <div
-          className="dashboard-card"
-          style={{ marginTop: "25px" }}
-        >
-          <h2>Existing Programs</h2>
-          <p>
-            Programs loaded: {programs.length}
-          </p>
-          {!selectedUniversityId ? (
-            <p>
-              Enter a university ID to view
-              existing programs.
-            </p>
-          ) : programs.length === 0 ? (
-            <p>
-              No programs found for this
-              university.
-            </p>
-          ) : (
-            <div>
-              {programs.map((program) => (
-                <div
-                  key={program.id}
-                  style={{
-                    border: "1px solid #ddd",
-                    borderRadius: "10px",
-                    padding: "20px",
-                    marginTop: "15px",
-                  }}
-                >
-                  <h3>
-                    {program.name}
-                  </h3>
-
-                  <p>
-                    <strong>
-                      Degree Type:
-                    </strong>{" "}
-                    {program.degree_type}
-                  </p>
-
-                  <p>
-                    <strong>
-                      Total Credits:
-                    </strong>{" "}
-                    {program.total_credits}
-                  </p>
-
-                  <p>
-                    <strong>
-                      University ID:
-                    </strong>{" "}
-                    {program.university_id}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-	        <div
-          className="dashboard-card"
-          style={{ marginTop: "25px" }}
-        >
-          <h2>Course Management</h2>
-	  
-          <p>
-            Create courses for your university and
-            assign them to an academic program.
-          </p>
-
-          <form onSubmit={handleCourseSubmit}>
-            <div className="form-group">
-              <label>
-                University ID
-              </label>
-
-              <input
-                type="number"
-                value={selectedCourseUniversityId}
-                onChange={(event) => {
-                  setSelectedCourseUniversityId(
-                    event.target.value
-                  );
-
-                  if (event.target.value) {
-                    loadCourses(
-                      event.target.value
-                    );
-                  } else {
-                    setCourses([]);
-                  }
-                }}
-                placeholder="Enter university ID"
-                required
-              />
-            </div>
-            <div className="management-section">
-  <h2>Prerequisite Management</h2>
-
-  <div>
-    <div className="form-group">
-      <label>Course</label>
-
-      <select
-        value={selectedCourseId}
-        onChange={(event) => {
-          const courseId = event.target.value;
-
-          setSelectedCourseId(courseId);
-          setSelectedRequiredCourseId("");
-
-          loadPrerequisites(courseId);
-        }}
-      >
-        <option value="">
-          Select course
-        </option>
-
-        {courses.map((course) => (
-          <option
-            key={course.id}
-            value={course.id}
-          >
-            {course.code} - {course.name}
-          </option>
-        ))}
-      </select>
-    </div>
-
-    <div className="form-group">
-      <label>Required Course</label>
-
-      <select
-        value={selectedRequiredCourseId}
-        onChange={(event) =>
-          setSelectedRequiredCourseId(
-            event.target.value
-          )
+          setStudentProfile(data);
+        } catch (err) {
+          setStudentDashboardError(
+            "Cannot connect to the backend. Make sure FastAPI is running.",
+          );
         }
-      >
-        <option value="">
-          Select required course
-        </option>
+      };
 
-        {courses
-          .filter(
-            (course) =>
-              String(course.id) !==
-              String(selectedCourseId)
-          )
-          .map((course) => (
-            <option
-              key={course.id}
-              value={course.id}
-            >
-              {course.code} - {course.name}
-            </option>
-          ))}
-      </select>
-    </div>
+      return (
+        <div className="dashboard">
+          <nav className="navbar">
+            <div className="brand">🎓 Student Course Planner</div>
 
-    <div className="form-group">
-      <label>Minimum Grade</label>
+            <div className="nav-right">
+              <span className="user-role">University Coordinator</span>
 
-      <input
-        type="text"
-        placeholder="Example: B"
-        value={minimumGrade}
-        onChange={(event) =>
-          setMinimumGrade(event.target.value)
-        }
-        maxLength={10}
-      />
-    </div>
-
-    <button
-      type="button"
-      onClick={(event) => handleAddPrerequisite(event)}
-    >
-      Add Prerequisite
-    </button>
-  </div>
-
-  {prerequisiteMessage && (
-    <p className="success-message">
-      {prerequisiteMessage}
-    </p>
-  )}
-
-  {prerequisiteError && (
-    <p className="error-message">
-      {prerequisiteError}
-    </p>
-  )}
-
-  {selectedCourseId && (
-    <div className="existing-prerequisites">
-      <h3>Existing Prerequisites</h3>
-
-      {prerequisites.length === 0 ? (
-        <p>
-          No prerequisites have been added for this course.
-        </p>
-      ) : (
-        <ul>
-          {prerequisites.map((prerequisite) => (
-            <li key={prerequisite.id}>
-              <strong>
-                {prerequisite.course_code}
-              </strong>{" "}
-              {prerequisite.course_name}
-              {" → "}
-              requires{" "}
-              <strong>
-                {prerequisite.required_course_code}
-              </strong>{" "}
-              {prerequisite.required_course_name}
-
-              {prerequisite.minimum_grade && (
-                <>
-                  {" "}
-                  — Minimum Grade:{" "}
-                  <strong>
-                    {prerequisite.minimum_grade}
-                  </strong>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )}
-</div>
-            <div className="form-group">
-              <label>
-                Course Code
-              </label>
-
-              <input
-                type="text"
-                value={courseCode}
-                onChange={(event) =>
-                  setCourseCode(
-                    event.target.value
-                  )
-                }
-                placeholder="e.g. CS 502"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                Course Name
-              </label>
-
-              <input
-                type="text"
-                value={courseName}
-                onChange={(event) =>
-                  setCourseName(
-                    event.target.value
-                  )
-                }
-                placeholder="e.g. Machine Learning"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                Credits
-              </label>
-
-              <input
-                type="number"
-                min="1"
-                value={courseCredits}
-                onChange={(event) =>
-                  setCourseCredits(
-                    event.target.value
-                  )
-                }
-                placeholder="e.g. 3"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                Description
-              </label>
-
-              <textarea
-                value={courseDescription}
-                onChange={(event) =>
-                  setCourseDescription(
-                    event.target.value
-                  )
-                }
-                placeholder="Enter course description"
-                rows="4"
-              />
-            </div>
-
-            <div className="form-actions">
-              <button
-                type="submit"
-                className="submit-button"
-              >
-                Create Course
+              <button className="logout-button" onClick={handleLogout}>
+                Logout
               </button>
             </div>
-          </form>
+          </nav>
 
-          {courseMessage && (
-            <div className="success-message">
-              {courseMessage}
+          <main className="dashboard-content">
+            <div className="welcome-section">
+              <h1>Programs & Courses</h1>
+
+              <p>
+                Create and manage academic programs for your approved
+                university.
+              </p>
             </div>
-          )}
 
-          {courseError && (
-            <div className="error-message">
-              {courseError}
-            </div>
-          )}
-        </div>
+            <div className="dashboard-card university-form-card">
+              <h2>Add New Program</h2>
 
-        <div
-          className="dashboard-card"
-          style={{ marginTop: "25px" }}
-        >
-          <h2>Existing Courses</h2>
-            {!selectedCourseUniversityId ? (
-            <p>
-              Enter a university ID to view
-              existing courses.
-            </p>
-          ) : courses.length === 0 ? (
-            <p>
-              No courses found for this
-              university.
-            </p>
-          ) : (
-            <div>
-              {courses.map((course) => (
-                <div
-                  key={course.id}
-                  style={{
-                    border: "1px solid #ddd",
-                    borderRadius: "10px",
-                    padding: "20px",
-                    marginTop: "15px",
-                  }}
-                >
-                  <h3>
-                    {course.code} - {course.name}
-                  </h3>
+              <form onSubmit={handleProgramSubmit}>
+                <div className="form-group">
+                  <label>University ID</label>
 
-                  <p>
-                    <strong>
-                      Credits:
-                    </strong>{" "}
-                    {course.credits}
-                  </p>
+                  <input
+                    type="number"
+                    value={selectedUniversityId}
+                    onChange={(event) => {
+                      setSelectedUniversityId(event.target.value);
 
-                  {course.description && (
-                    <p>
-                      <strong>
-                        Description:
-                      </strong>{" "}
-                      {course.description}
-                    </p>
-                  )}
-
-                  <div className="form-group">
-                    <label>
-                      Program ID
-                    </label>
-
-                    <input
-                      type="number"
-                      value={selectedProgramId[course.id] || ""}
-                      onChange={(event) =>
-                        setSelectedProgramId((prev) => ({
-                          ...prev,
-                          [course.id]: event.target.value,
-                        }))
+                      if (event.target.value) {
+                        loadPrograms(event.target.value);
+                      } else {
+                        setPrograms([]);
                       }
-                      placeholder="Enter program ID"
-                    />
-                  </div>
+                    }}
+                    placeholder="Enter university ID"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Program Name</label>
+
+                  <input
+                    type="text"
+                    value={programName}
+                    onChange={(event) => setProgramName(event.target.value)}
+                    placeholder="e.g. MS Computer Science"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Degree Type</label>
+
+                  <input
+                    type="text"
+                    value={degreeType}
+                    onChange={(event) => setDegreeType(event.target.value)}
+                    placeholder="e.g. MS"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Total Credits</label>
+
+                  <input
+                    type="number"
+                    min="1"
+                    value={totalCredits}
+                    onChange={(event) => setTotalCredits(event.target.value)}
+                    placeholder="e.g. 30"
+                    required
+                  />
+                </div>
+
+                <div className="form-actions">
+                  <button type="submit" className="submit-button">
+                    Create Program
+                  </button>
 
                   <button
                     type="button"
                     className="card-button"
                     onClick={() => {
-                      handleAddCourseToProgram(course.id);
+                      setShowProgramManagement(false);
+                      setProgramMessage("");
+                      setProgramError("");
+                      setPrograms([]);
                     }}
                   >
-                    Add Course to Program
+                    Back to Dashboard
                   </button>
                 </div>
-              ))}
+              </form>
+
+              {programMessage && (
+                <div className="success-message">{programMessage}</div>
+              )}
+
+              {programError && (
+                <div className="error-message">{programError}</div>
+              )}
             </div>
-          )}
-        </div>
-        {/* Prerequisite Management */}
-                {/* Course Offering Management */}
 
-        <div className="management-section">
-          <h2>Course Offering Management</h2>
+            <div className="dashboard-card" style={{ marginTop: "25px" }}>
+              <h2>Existing Programs</h2>
+              <p>Programs loaded: {programs.length}</p>
+              {!selectedUniversityId ? (
+                <p>Enter a university ID to view existing programs.</p>
+              ) : programs.length === 0 ? (
+                <p>No programs found for this university.</p>
+              ) : (
+                <div>
+                  {programs.map((program) => (
+                    <div
+                      key={program.id}
+                      style={{
+                        border: "1px solid #ddd",
+                        borderRadius: "10px",
+                        padding: "20px",
+                        marginTop: "15px",
+                      }}
+                    >
+                      <h3>{program.name}</h3>
 
-          <p>
-            Create and manage course offerings for your university.
-          </p>
+                      <p>
+                        <strong>Degree Type:</strong> {program.degree_type}
+                      </p>
 
-          <div className="form-group">
-            <label>
-              University ID
-            </label>
+                      <p>
+                        <strong>Total Credits:</strong> {program.total_credits}
+                      </p>
 
-            <input
-              type="number"
-              value={offeringUniversityId}
-              onChange={(event) => {
-                const value = event.target.value;
-
-                setOfferingUniversityId(value);
-                setOfferingError("");
-                setOfferingMessage("");
-
-                if (value) {
-                  loadCourses(value);
-                  loadCourseOfferings(value);
-                } else {
-                  setCourses([]);
-
-                  setCourseOfferings([]);
-                }
-              }}
-              placeholder="Enter university ID"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>
-              Course
-            </label>
-
-            <select
-              value={selectedOfferingCourseId}
-              onChange={(event) =>
-                setSelectedOfferingCourseId(event.target.value)
-              }
-            >
-              <option value="">
-                Select course
-              </option>
-
-              {courses
-                .filter(
-                  (course) =>
-                    !offeringUniversityId ||
-                    String(course.university_id) ===
-                      String(offeringUniversityId)
-                )
-                .map((course) => (
-                  <option
-                    key={course.id}
-                    value={course.id}
-                  >
-                    {course.code} - {course.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>
-              Term
-            </label>
-
-            <select
-              value={offeringTerm}
-              onChange={(event) =>
-                setOfferingTerm(event.target.value)
-              }
-            >
-              <option value="Spring">
-                Spring
-              </option>
-
-              <option value="Summer">
-                Summer
-              </option>
-
-              <option value="Fall">
-                Fall
-              </option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>
-              Academic Year
-            </label>
-
-            <input
-              type="number"
-              value={offeringAcademicYear}
-              onChange={(event) =>
-                setOfferingAcademicYear(event.target.value)
-              }
-              placeholder="2026"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>
-              Availability
-            </label>
-
-            <select
-              value={offeringAvailable ? "true" : "false"}
-              onChange={(event) =>
-                setOfferingAvailable(
-                  event.target.value === "true"
-                )
-              }
-            >
-              <option value="true">
-                Available
-              </option>
-
-              <option value="false">
-                Not Available
-              </option>
-            </select>
-          </div>
-
-          <button
-            type="button"
-            className="card-button"
-            onClick={handleCreateCourseOffering}
-          >
-            Create Course Offering
-          </button>
-
-          {offeringMessage && (
-            <div className="success-message">
-              {offeringMessage}
-            </div>
-          )}
-
-          {offeringError && (
-            <div className="error-message">
-              {offeringError}
-            </div>
-          )}
-
-          <h3>
-            Existing Course Offerings
-          </h3>
-
-          {courseOfferings.length === 0 ? (
-            <p>
-              No course offerings found.
-            </p>
-          ) : (
-            <div className="course-list">
-              {courseOfferings.map((offering) => (
-                <div
-                  key={offering.id}
-                  className="course-card"
-                >
-                  <h3>
-                    {offering.course_code} -{" "}
-                    {offering.course_name}
-                  </h3>
-
-                  <p>
-                    <strong>Term:</strong>{" "}
-                    {offering.term}
-                  </p>
-
-                  <p>
-                    <strong>Academic Year:</strong>{" "}
-                    {offering.academic_year}
-                  </p>
-
-                  <p>
-                    <strong>Status:</strong>{" "}
-                    {offering.is_available
-                      ? "Available"
-                      : "Not Available"}
-                  </p>
+                      <p>
+                        <strong>University ID:</strong> {program.university_id}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          )}
+            <div className="dashboard-card" style={{ marginTop: "25px" }}>
+              <h2>Course Management</h2>
+
+              <p>
+                Create courses for your university and assign them to an
+                academic program.
+              </p>
+
+              <form onSubmit={handleCourseSubmit}>
+                <div className="form-group">
+                  <label>University ID</label>
+
+                  <input
+                    type="number"
+                    value={selectedCourseUniversityId}
+                    onChange={(event) => {
+                      setSelectedCourseUniversityId(event.target.value);
+
+                      if (event.target.value) {
+                        loadCourses(event.target.value);
+                      } else {
+                        setCourses([]);
+                      }
+                    }}
+                    placeholder="Enter university ID"
+                    required
+                  />
+                </div>
+                <div className="management-section">
+                  <h2>Prerequisite Management</h2>
+
+                  <div>
+                    <div className="form-group">
+                      <label>Course</label>
+
+                      <select
+                        value={selectedCourseId}
+                        onChange={(event) => {
+                          const courseId = event.target.value;
+
+                          setSelectedCourseId(courseId);
+                          setSelectedRequiredCourseId("");
+
+                          loadPrerequisites(courseId);
+                        }}
+                      >
+                        <option value="">Select course</option>
+
+                        {courses.map((course) => (
+                          <option key={course.id} value={course.id}>
+                            {course.code} - {course.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="form-group">
+                      <label>Required Course</label>
+
+                      <select
+                        value={selectedRequiredCourseId}
+                        onChange={(event) =>
+                          setSelectedRequiredCourseId(event.target.value)
+                        }
+                      >
+                        <option value="">Select required course</option>
+
+                        {courses
+                          .filter(
+                            (course) =>
+                              String(course.id) !== String(selectedCourseId),
+                          )
+                          .map((course) => (
+                            <option key={course.id} value={course.id}>
+                              {course.code} - {course.name}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+
+                    <div className="form-group">
+                      <label>Minimum Grade</label>
+
+                      <input
+                        type="text"
+                        placeholder="Example: B"
+                        value={minimumGrade}
+                        onChange={(event) =>
+                          setMinimumGrade(event.target.value)
+                        }
+                        maxLength={10}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(event) => handleAddPrerequisite(event)}
+                    >
+                      Add Prerequisite
+                    </button>
+                  </div>
+
+                  {prerequisiteMessage && (
+                    <p className="success-message">{prerequisiteMessage}</p>
+                  )}
+
+                  {prerequisiteError && (
+                    <p className="error-message">{prerequisiteError}</p>
+                  )}
+
+                  {selectedCourseId && (
+                    <div className="existing-prerequisites">
+                      <h3>Existing Prerequisites</h3>
+
+                      {prerequisites.length === 0 ? (
+                        <p>No prerequisites have been added for this course.</p>
+                      ) : (
+                        <ul>
+                          {prerequisites.map((prerequisite) => (
+                            <li key={prerequisite.id}>
+                              <strong>{prerequisite.course_code}</strong>{" "}
+                              {prerequisite.course_name}
+                              {" → "}
+                              requires{" "}
+                              <strong>
+                                {prerequisite.required_course_code}
+                              </strong>{" "}
+                              {prerequisite.required_course_name}
+                              {prerequisite.minimum_grade && (
+                                <>
+                                  {" "}
+                                  — Minimum Grade:{" "}
+                                  <strong>{prerequisite.minimum_grade}</strong>
+                                </>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div className="form-group">
+                  <label>Course Code</label>
+
+                  <input
+                    type="text"
+                    value={courseCode}
+                    onChange={(event) => setCourseCode(event.target.value)}
+                    placeholder="e.g. CS 502"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Course Name</label>
+
+                  <input
+                    type="text"
+                    value={courseName}
+                    onChange={(event) => setCourseName(event.target.value)}
+                    placeholder="e.g. Machine Learning"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Credits</label>
+
+                  <input
+                    type="number"
+                    min="1"
+                    value={courseCredits}
+                    onChange={(event) => setCourseCredits(event.target.value)}
+                    placeholder="e.g. 3"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Description</label>
+
+                  <textarea
+                    value={courseDescription}
+                    onChange={(event) =>
+                      setCourseDescription(event.target.value)
+                    }
+                    placeholder="Enter course description"
+                    rows="4"
+                  />
+                </div>
+
+                <div className="form-actions">
+                  <button type="submit" className="submit-button">
+                    Create Course
+                  </button>
+                </div>
+              </form>
+
+              {courseMessage && (
+                <div className="success-message">{courseMessage}</div>
+              )}
+
+              {courseError && (
+                <div className="error-message">{courseError}</div>
+              )}
+            </div>
+
+            <div className="dashboard-card" style={{ marginTop: "25px" }}>
+              <h2>Existing Courses</h2>
+              {!selectedCourseUniversityId ? (
+                <p>Enter a university ID to view existing courses.</p>
+              ) : courses.length === 0 ? (
+                <p>No courses found for this university.</p>
+              ) : (
+                <div>
+                  {courses.map((course) => (
+                    <div
+                      key={course.id}
+                      style={{
+                        border: "1px solid #ddd",
+                        borderRadius: "10px",
+                        padding: "20px",
+                        marginTop: "15px",
+                      }}
+                    >
+                      <h3>
+                        {course.code} - {course.name}
+                      </h3>
+
+                      <p>
+                        <strong>Credits:</strong> {course.credits}
+                      </p>
+
+                      {course.description && (
+                        <p>
+                          <strong>Description:</strong> {course.description}
+                        </p>
+                      )}
+
+                      <div className="form-group">
+                        <label>Program ID</label>
+
+                        <input
+                          type="number"
+                          value={selectedProgramId[course.id] || ""}
+                          onChange={(event) =>
+                            setSelectedProgramId((prev) => ({
+                              ...prev,
+                              [course.id]: event.target.value,
+                            }))
+                          }
+                          placeholder="Enter program ID"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        className="card-button"
+                        onClick={() => {
+                          handleAddCourseToProgram(course.id);
+                        }}
+                      >
+                        Add Course to Program
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {/* Prerequisite Management */}
+            {/* Course Offering Management */}
+
+            <div className="management-section">
+              <h2>Course Offering Management</h2>
+
+              <p>Create and manage course offerings for your university.</p>
+
+              <div className="form-group">
+                <label>University ID</label>
+
+                <input
+                  type="number"
+                  value={offeringUniversityId}
+                  onChange={(event) => {
+                    const value = event.target.value;
+
+                    setOfferingUniversityId(value);
+                    setOfferingError("");
+                    setOfferingMessage("");
+
+                    if (value) {
+                      loadCourses(value);
+                      loadCourseOfferings(value);
+                    } else {
+                      setCourses([]);
+
+                      setCourseOfferings([]);
+                    }
+                  }}
+                  placeholder="Enter university ID"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Course</label>
+
+                <select
+                  value={selectedOfferingCourseId}
+                  onChange={(event) =>
+                    setSelectedOfferingCourseId(event.target.value)
+                  }
+                >
+                  <option value="">Select course</option>
+
+                  {courses
+                    .filter(
+                      (course) =>
+                        !offeringUniversityId ||
+                        String(course.university_id) ===
+                          String(offeringUniversityId),
+                    )
+                    .map((course) => (
+                      <option key={course.id} value={course.id}>
+                        {course.code} - {course.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Term</label>
+
+                <select
+                  value={offeringTerm}
+                  onChange={(event) => setOfferingTerm(event.target.value)}
+                >
+                  <option value="Spring">Spring</option>
+
+                  <option value="Summer">Summer</option>
+
+                  <option value="Fall">Fall</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Academic Year</label>
+
+                <input
+                  type="number"
+                  value={offeringAcademicYear}
+                  onChange={(event) =>
+                    setOfferingAcademicYear(event.target.value)
+                  }
+                  placeholder="2026"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Availability</label>
+
+                <select
+                  value={offeringAvailable ? "true" : "false"}
+                  onChange={(event) =>
+                    setOfferingAvailable(event.target.value === "true")
+                  }
+                >
+                  <option value="true">Available</option>
+
+                  <option value="false">Not Available</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                className="card-button"
+                onClick={handleCreateCourseOffering}
+              >
+                Create Course Offering
+              </button>
+
+              {offeringMessage && (
+                <div className="success-message">{offeringMessage}</div>
+              )}
+
+              {offeringError && (
+                <div className="error-message">{offeringError}</div>
+              )}
+
+              <h3>Existing Course Offerings</h3>
+
+              {courseOfferings.length === 0 ? (
+                <p>No course offerings found.</p>
+              ) : (
+                <div className="course-list">
+                  {courseOfferings.map((offering) => (
+                    <div key={offering.id} className="course-card">
+                      <h3>
+                        {offering.course_code} - {offering.course_name}
+                      </h3>
+
+                      <p>
+                        <strong>Term:</strong> {offering.term}
+                      </p>
+
+                      <p>
+                        <strong>Academic Year:</strong> {offering.academic_year}
+                      </p>
+
+                      <p>
+                        <strong>Status:</strong>{" "}
+                        {offering.is_available ? "Available" : "Not Available"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </main>
         </div>
-      </main>
-    </div>
-  );
-}
+      );
+    }
     /*
      * ============================
      * NORMAL DASHBOARD
@@ -3182,9 +2638,7 @@ return (
     return (
       <div className="dashboard">
         <nav className="navbar">
-          <div className="brand">
-            🎓 Student Course Planner
-          </div>
+          <div className="brand">🎓 Student Course Planner</div>
 
           <div className="nav-right">
             <span className="user-role">
@@ -3193,10 +2647,7 @@ return (
                 : "Student"}
             </span>
 
-            <button
-              className="logout-button"
-              onClick={handleLogout}
-            >
+            <button className="logout-button" onClick={handleLogout}>
               Logout
             </button>
           </div>
@@ -3204,9 +2655,7 @@ return (
 
         <main className="dashboard-content">
           <div className="welcome-section">
-            <h1>
-              Welcome, {userName}!
-            </h1>
+            <h1>Welcome, {userName}!</h1>
 
             <p>
               {userRole === "coordinator"
@@ -3215,518 +2664,20 @@ return (
             </p>
           </div>
           {coordinatorUniversityError && (
-  <div className="error-message">
-    {coordinatorUniversityError}
-  </div>
-)}
-
-<div className="dashboard-card">
-  <div className="card-icon">
-    🏫
-  </div>
-
-  <h2>My Universities</h2>
-
-  {coordinatorUniversities.length === 0 ? (
-    <p>
-      No approved universities are currently assigned to you.
-    </p>
-  ) : (
-    coordinatorUniversities.map((university) => (
-      <div
-        key={university.id}
-        style={{
-          border: "1px solid #ddd",
-          borderRadius: "10px",
-          padding: "15px",
-          marginTop: "15px",
-        }}
-      >
-        <h3>{university.name}</h3>
-
-        <p>
-          <strong>Location:</strong>{" "}
-          {university.location}
-        </p>
-
-        <p>
-          <strong>Status:</strong>{" "}
-          {university.approval_status}
-        </p>
-
-        {university.website && (
-          <p>
-            <strong>Website:</strong>{" "}
-            {university.website}
-          </p>
-        )}
-      </div>
-    ))
-  )}
-</div>
-          {userRole === "coordinator" ? (
-           <>
-            <div className="dashboard-grid">
-              <div className="dashboard-card">
-                <div className="card-icon">
-                  🏫
-                </div>
-
-                <h2>
-                  Add University
-                </h2>
-
-                <p>
-                  Register a university and
-                  submit it for platform
-                  approval.
-                </p>
-
-                <button
-                  className="card-button"
-                  onClick={() =>
-                    setShowUniversityForm(
-                      true
-                    )
-                  }
-                >
-                  Register University
-                </button>
-              </div>
-
-              <div className="dashboard-card">
-                <div className="card-icon">
-                  📄
-                </div>
-
-                <h2>
-                  University Policies
-                </h2>
-
-                <p>
-                  Upload degree requirements,
-                  policies, and academic
-                  documents.
-                </p>
-              
-                <button 
-		  className="card-button"
-                  onClick={() => {
-                    setShowDocumentUpload(true);
-                    setDocumentUploadMessage("");
-                    setDocumentUploadError("");
-                  }}
-               >
-		Upload Documents
-                </button>
-              </div>
-
-              <div className="dashboard-card">
-                <div className="card-icon">
-                  📚
-                </div>
-
-                <h2>
-                  Programs & Courses
-                </h2>
-
-                <p>
-                  Manage programs, courses,
-                  prerequisites, and
-                  offerings.
-                </p>
-
-                <button
-  className="card-button"
-  onClick={() => {
-    setShowProgramManagement(true);
-    setProgramMessage("");
-    setProgramError("");
-  }}
->
-  Manage Academic Data
-</button>
-              </div>
-            </div>
-            {/* Upload Academic Document */}
-            {showDocumentUpload && (
-              <div className="management-section">
-                <h2>Upload Academic Document</h2>
-
-                <p>
-                  Upload degree requirements, policies,
-                  course catalogs, or other academic documents.
-                </p>
-
-                {documentUploadMessage && (
-                  <div className="success-message">
-                    {documentUploadMessage}
-                  </div>
-                )}
-
-                {documentUploadError && (
-                  <div className="error-message">
-                    {documentUploadError}
-                  </div>
-                )}
-
-                <div className="form-group">
-                  <label>University</label>
-
-                  <select
-                    value={documentUniversityId}
-                    onChange={(event) => {
-                      const universityId = event.target.value;
-
-                      setDocumentUniversityId(universityId);
-                      setDocumentProgramId("");
-
-                      if (universityId) {
-                        loadUniversityPrograms(universityId);
-                      } else {
-                        setUniversityPrograms([]);
-                      }
-                    }}
-                  >
-                    <option value="">
-                      Select University
-                    </option>
-
-                    {coordinatorUniversities.map((university) => (
-                      <option
-                        key={university.id}
-                        value={university.id}
-                      >
-                        {university.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Document Type</label>
-
-                  <select
-                    value={documentType}
-                    onChange={(event) =>
-                      setDocumentType(event.target.value)
-                    }
-                  >
-                    <option value="degree_requirements">
-                      Degree Requirements
-                    </option>
-
-                    <option value="course_catalog">
-                      Course Catalog
-                    </option>
-
-                    <option value="prerequisites">
-                      Prerequisites
-                    </option>
-
-                    <option value="university_policy">
-                      University Policy
-                    </option>
-
-                    <option value="course_offerings">
-                      Course Offerings
-                    </option>
-
-                    <option value="handbook">
-                      Academic Handbook
-                    </option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Program</label>
-
-                  <select
-    		    value={documentProgramId}
-                    onChange={(event) =>
-                      setDocumentProgramId(event.target.value)
-                    }
-                    disabled={!documentUniversityId}
-                  >
-                    <option value="">
-                      Select Program
-                    </option>
-
-                    {universityPrograms.map((program) => (
-                      <option key={program.id} value={program.id}>
-                        {program.name} ({program.degree_type})
-                      </option>
-                    ))}
-                  </select>
-
-                  {programListError && (
-    		    <div className="error-message">
-                      {programListError}
-                    </div>
-                  )}
-                </div>
-                 <div className="form-group"> 
-                  <label>Academic File</label>
-
-                  <input
-                    type="file"
-                    accept=".pdf,.csv,.xlsx,.xls"
-                    onChange={(event) =>
-                      setDocumentFile(
-                        event.target.files[0] || null
-                      )
-                    }
-                  />
-                </div>
-
-                <button
-                  className="card-button"
-                  onClick={uploadAcademicDocument}
-                  disabled={documentUploading}
-                >
-                  {documentUploading
-                    ? "Uploading..."
-                    : "Upload Document"}
-                </button>
-
-                <button
-                  className="card-button"
-                  onClick={() => {
-                    setShowDocumentUpload(false);
-                    setDocumentUploadMessage("");
-                    setDocumentUploadError("");
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-                      {/* Academic Documents */}
-            <div className="management-section">
-              <h2>Academic Documents</h2>
-
-              <p>
-                View uploaded academic documents and approve
-                processed documents.
-              </p>
-
-              {coordinatorUniversities.length === 0 ? (
-                <p>
-                  No approved universities are currently assigned to you.
-                </p>
-              ) : (
-                coordinatorUniversities.map((university) => (
-                  <div key={university.id} style={{ marginTop: "20px" }}>
-                    <h3>{university.name}</h3>
-
-                    <button
-                      className="card-button"
-                      onClick={() =>
-                        loadUniversityDocuments(university.id)
-                      }
-                    >
-                      Load Documents
-                    </button>
-
-                    {documentListError && (
-                      <div className="error-message">
-                        {documentListError}
-                      </div>
-                    )}
-
-                    {universityDocuments
-                      .filter(
-                        (document) =>
-                          document.university_id === university.id
-                      )
-                      .map((document) => (
-                        <div
-                          key={document.id}
-                          style={{
-                            border: "1px solid #ddd",
-                            borderRadius: "10px",
-                            padding: "15px",
-                            marginTop: "15px",
-                          }}
-                        >
-                          <h3>{document.filename}</h3>
-
-                          <p>
-                            <strong>Document Type:</strong>{" "}
-                            {document.document_type}
-                          </p>
-
-                          <p>
-                            <strong>Processing:</strong>{" "}
-                            {document.processing_status}
-                          </p>
-
-                          <p>
-                            <strong>Approval:</strong>{" "}
-                            {document.approval_status}
-                          </p>
-
-                          {document.program_id && (
-                            <p>
-                              <strong>Program ID:</strong>{" "}
-                              {document.program_id}
-                            </p>
-                          )}
-
-                          {document.approval_status === "pending" &&
-                            document.processing_status === "processed" && (
-                              <button
-                                className="card-button"
-                                onClick={() =>
-                                  approveDocument(document.id)
-                                }
-                                disabled={
-                                  approvingDocumentId === document.id
-                                }
-                              >
-                                {approvingDocumentId === document.id
-                                  ? "Approving..."
-                                  : "Approve Document"}
-                              </button>
-                            )}
-
-                          {document.approval_status === "approved" && (
-                            <p className="success-message">
-                              Document approved
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                  </div>
-                ))
-              )}
-            </div>
-            {/* Policy Management */}
-<div className="management-section">
-  <h2>Policy Management</h2>
-
-  <p>
-    Manage university policies used by the Student Course Planner.
-  </p>
-
-  {coordinatorUniversities.length === 0 ? (
-    <p>No approved universities are currently assigned to you.</p>
-  ) : (
-    <>
-      <div className="form-group">
-        <label>University</label>
-
-        <select
-          value={policyUniversityId}
-          onChange={(event) => {
-            const value = event.target.value;
-
-            setPolicyUniversityId(value);
-            setPolicyProgramId("");
-            setUniversityPolicies([]);
-            setPolicyMessage("");
-            setPolicyError("");
-
-            if (value) {
-              loadUniversityPolicies(value);
-            }
-          }}
-        >
-          <option value="">Select University</option>
-
-          {coordinatorUniversities.map((university) => (
-            <option
-              key={university.id}
-              value={university.id}
-            >
-              {university.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {policyUniversityId && (
-        <>
-          <div className="form-group">
-            <label>Program ID (optional)</label>
-
-            <input
-              type="number"
-              value={policyProgramId}
-              onChange={(event) =>
-                setPolicyProgramId(event.target.value)
-              }
-              placeholder="Enter program ID"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Policy Name</label>
-
-            <input
-              type="text"
-              value={policyName}
-              onChange={(event) =>
-                setPolicyName(event.target.value)
-              }
-              placeholder="Example: max_credits_per_semester"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Policy Value</label>
-
-            <input
-              type="text"
-              value={policyValue}
-              onChange={(event) =>
-                setPolicyValue(event.target.value)
-              }
-              placeholder="Example: 9"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Description</label>
-
-            <input
-              type="text"
-              value={policyDescription}
-              onChange={(event) =>
-                setPolicyDescription(event.target.value)
-              }
-              placeholder="Describe this policy"
-            />
-          </div>
-
-          <button
-            className="card-button"
-            onClick={handleCreatePolicy}
-          >
-            Add Policy
-          </button>
-
-          {policyMessage && (
-            <p className="success-message">
-              {policyMessage}
-            </p>
+            <div className="error-message">{coordinatorUniversityError}</div>
           )}
 
-          {policyError && (
-            <div className="error-message">
-              {policyError}
-            </div>
-          )}
+          <div className="dashboard-card">
+            <div className="card-icon">🏫</div>
 
-          <div style={{ marginTop: "25px" }}>
-            <h3>Existing Policies</h3>
+            <h2>My Universities</h2>
 
-            {universityPolicies.length === 0 ? (
-              <p>No policies found for this university.</p>
+            {coordinatorUniversities.length === 0 ? (
+              <p>No approved universities are currently assigned to you.</p>
             ) : (
-              universityPolicies.map((policy) => (
+              coordinatorUniversities.map((university) => (
                 <div
-                  key={policy.id}
+                  key={university.id}
                   style={{
                     border: "1px solid #ddd",
                     borderRadius: "10px",
@@ -3734,97 +2685,493 @@ return (
                     marginTop: "15px",
                   }}
                 >
+                  <h3>{university.name}</h3>
+
                   <p>
-                    <strong>Policy:</strong>{" "}
-                    {policy.policy_name}
+                    <strong>Location:</strong> {university.location}
                   </p>
 
                   <p>
-                    <strong>Value:</strong>{" "}
-                    {policy.policy_value}
+                    <strong>Status:</strong> {university.approval_status}
                   </p>
 
-                  {policy.description && (
+                  {university.website && (
                     <p>
-                      <strong>Description:</strong>{" "}
-                      {policy.description}
+                      <strong>Website:</strong> {university.website}
                     </p>
                   )}
-
-                  {policy.program_id && (
-                    <p>
-                      <strong>Program ID:</strong>{" "}
-                      {policy.program_id}
-                    </p>
-                  )}
-
-                  <p>
-                    <strong>Policy ID:</strong>{" "}
-                    {policy.id}
-                  </p>
                 </div>
               ))
             )}
           </div>
-        </>
-      )}
-    </>
-  )}
-</div>
-          </>
+          {userRole === "coordinator" ? (
+            <>
+              <div className="dashboard-grid">
+                <div className="dashboard-card">
+                  <div className="card-icon">🏫</div>
+
+                  <h2>Add University</h2>
+
+                  <p>
+                    Register a university and submit it for platform approval.
+                  </p>
+
+                  <button
+                    className="card-button"
+                    onClick={() => setShowUniversityForm(true)}
+                  >
+                    Register University
+                  </button>
+                </div>
+
+                <div className="dashboard-card">
+                  <div className="card-icon">📄</div>
+
+                  <h2>University Policies</h2>
+
+                  <p>
+                    Upload degree requirements, policies, and academic
+                    documents.
+                  </p>
+
+                  <button
+                    className="card-button"
+                    onClick={() => {
+                      setShowDocumentUpload(true);
+                      setDocumentUploadMessage("");
+                      setDocumentUploadError("");
+                    }}
+                  >
+                    Upload Documents
+                  </button>
+                </div>
+
+                <div className="dashboard-card">
+                  <div className="card-icon">📚</div>
+
+                  <h2>Programs & Courses</h2>
+
+                  <p>Manage programs, courses, prerequisites, and offerings.</p>
+
+                  <button
+                    className="card-button"
+                    onClick={() => {
+                      setShowProgramManagement(true);
+                      setProgramMessage("");
+                      setProgramError("");
+                    }}
+                  >
+                    Manage Academic Data
+                  </button>
+                </div>
+              </div>
+              {/* Upload Academic Document */}
+              {showDocumentUpload && (
+                <div className="management-section">
+                  <h2>Upload Academic Document</h2>
+
+                  <p>
+                    Upload degree requirements, policies, course catalogs, or
+                    other academic documents.
+                  </p>
+
+                  {documentUploadMessage && (
+                    <div className="success-message">
+                      {documentUploadMessage}
+                    </div>
+                  )}
+
+                  {documentUploadError && (
+                    <div className="error-message">{documentUploadError}</div>
+                  )}
+
+                  <div className="form-group">
+                    <label>University</label>
+
+                    <select
+                      value={documentUniversityId}
+                      onChange={(event) => {
+                        const universityId = event.target.value;
+
+                        setDocumentUniversityId(universityId);
+                        setDocumentProgramId("");
+
+                        if (universityId) {
+                          loadUniversityPrograms(universityId);
+                        } else {
+                          setUniversityPrograms([]);
+                        }
+                      }}
+                    >
+                      <option value="">Select University</option>
+
+                      {coordinatorUniversities.map((university) => (
+                        <option key={university.id} value={university.id}>
+                          {university.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Document Type</label>
+
+                    <select
+                      value={documentType}
+                      onChange={(event) => setDocumentType(event.target.value)}
+                    >
+                      <option value="degree_requirements">
+                        Degree Requirements
+                      </option>
+
+                      <option value="course_catalog">Course Catalog</option>
+
+                      <option value="prerequisites">Prerequisites</option>
+
+                      <option value="university_policy">
+                        University Policy
+                      </option>
+
+                      <option value="course_offerings">Course Offerings</option>
+
+                      <option value="handbook">Academic Handbook</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Program</label>
+
+                    <select
+                      value={documentProgramId}
+                      onChange={(event) =>
+                        setDocumentProgramId(event.target.value)
+                      }
+                      disabled={!documentUniversityId}
+                    >
+                      <option value="">Select Program</option>
+
+                      {universityPrograms.map((program) => (
+                        <option key={program.id} value={program.id}>
+                          {program.name} ({program.degree_type})
+                        </option>
+                      ))}
+                    </select>
+
+                    {programListError && (
+                      <div className="error-message">{programListError}</div>
+                    )}
+                  </div>
+                  <div className="form-group">
+                    <label>Academic File</label>
+
+                    <input
+                      type="file"
+                      accept=".pdf,.csv,.xlsx,.xls"
+                      onChange={(event) =>
+                        setDocumentFile(event.target.files[0] || null)
+                      }
+                    />
+                  </div>
+
+                  <button
+                    className="card-button"
+                    onClick={uploadAcademicDocument}
+                    disabled={documentUploading}
+                  >
+                    {documentUploading ? "Uploading..." : "Upload Document"}
+                  </button>
+
+                  <button
+                    className="card-button"
+                    onClick={() => {
+                      setShowDocumentUpload(false);
+                      setDocumentUploadMessage("");
+                      setDocumentUploadError("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+              {/* Academic Documents */}
+              <div className="management-section">
+                <h2>Academic Documents</h2>
+
+                <p>
+                  View uploaded academic documents and approve processed
+                  documents.
+                </p>
+
+                {coordinatorUniversities.length === 0 ? (
+                  <p>No approved universities are currently assigned to you.</p>
+                ) : (
+                  coordinatorUniversities.map((university) => (
+                    <div key={university.id} style={{ marginTop: "20px" }}>
+                      <h3>{university.name}</h3>
+
+                      <button
+                        className="card-button"
+                        onClick={() => loadUniversityDocuments(university.id)}
+                      >
+                        Load Documents
+                      </button>
+
+                      {documentListError && (
+                        <div className="error-message">{documentListError}</div>
+                      )}
+
+                      {universityDocuments
+                        .filter(
+                          (document) =>
+                            document.university_id === university.id,
+                        )
+                        .map((document) => (
+                          <div
+                            key={document.id}
+                            style={{
+                              border: "1px solid #ddd",
+                              borderRadius: "10px",
+                              padding: "15px",
+                              marginTop: "15px",
+                            }}
+                          >
+                            <h3>{document.filename}</h3>
+
+                            <p>
+                              <strong>Document Type:</strong>{" "}
+                              {document.document_type}
+                            </p>
+
+                            <p>
+                              <strong>Processing:</strong>{" "}
+                              {document.processing_status}
+                            </p>
+
+                            <p>
+                              <strong>Approval:</strong>{" "}
+                              {document.approval_status}
+                            </p>
+
+                            {document.program_id && (
+                              <p>
+                                <strong>Program ID:</strong>{" "}
+                                {document.program_id}
+                              </p>
+                            )}
+
+                            {document.approval_status === "pending" &&
+                              document.processing_status === "processed" && (
+                                <button
+                                  className="card-button"
+                                  onClick={() => approveDocument(document.id)}
+                                  disabled={approvingDocumentId === document.id}
+                                >
+                                  {approvingDocumentId === document.id
+                                    ? "Approving..."
+                                    : "Approve Document"}
+                                </button>
+                              )}
+
+                            {document.approval_status === "approved" && (
+                              <p className="success-message">
+                                Document approved
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  ))
+                )}
+              </div>
+              {/* Policy Management */}
+              <div className="management-section">
+                <h2>Policy Management</h2>
+
+                <p>
+                  Manage university policies used by the Student Course Planner.
+                </p>
+
+                {coordinatorUniversities.length === 0 ? (
+                  <p>No approved universities are currently assigned to you.</p>
+                ) : (
+                  <>
+                    <div className="form-group">
+                      <label>University</label>
+
+                      <select
+                        value={policyUniversityId}
+                        onChange={(event) => {
+                          const value = event.target.value;
+
+                          setPolicyUniversityId(value);
+                          setPolicyProgramId("");
+                          setUniversityPolicies([]);
+                          setPolicyMessage("");
+                          setPolicyError("");
+
+                          if (value) {
+                            loadUniversityPolicies(value);
+                          }
+                        }}
+                      >
+                        <option value="">Select University</option>
+
+                        {coordinatorUniversities.map((university) => (
+                          <option key={university.id} value={university.id}>
+                            {university.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {policyUniversityId && (
+                      <>
+                        <div className="form-group">
+                          <label>Program ID (optional)</label>
+
+                          <input
+                            type="number"
+                            value={policyProgramId}
+                            onChange={(event) =>
+                              setPolicyProgramId(event.target.value)
+                            }
+                            placeholder="Enter program ID"
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Policy Name</label>
+
+                          <input
+                            type="text"
+                            value={policyName}
+                            onChange={(event) =>
+                              setPolicyName(event.target.value)
+                            }
+                            placeholder="Example: max_credits_per_semester"
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Policy Value</label>
+
+                          <input
+                            type="text"
+                            value={policyValue}
+                            onChange={(event) =>
+                              setPolicyValue(event.target.value)
+                            }
+                            placeholder="Example: 9"
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Description</label>
+
+                          <input
+                            type="text"
+                            value={policyDescription}
+                            onChange={(event) =>
+                              setPolicyDescription(event.target.value)
+                            }
+                            placeholder="Describe this policy"
+                          />
+                        </div>
+
+                        <button
+                          className="card-button"
+                          onClick={handleCreatePolicy}
+                        >
+                          Add Policy
+                        </button>
+
+                        {policyMessage && (
+                          <p className="success-message">{policyMessage}</p>
+                        )}
+
+                        {policyError && (
+                          <div className="error-message">{policyError}</div>
+                        )}
+
+                        <div style={{ marginTop: "25px" }}>
+                          <h3>Existing Policies</h3>
+
+                          {universityPolicies.length === 0 ? (
+                            <p>No policies found for this university.</p>
+                          ) : (
+                            universityPolicies.map((policy) => (
+                              <div
+                                key={policy.id}
+                                style={{
+                                  border: "1px solid #ddd",
+                                  borderRadius: "10px",
+                                  padding: "15px",
+                                  marginTop: "15px",
+                                }}
+                              >
+                                <p>
+                                  <strong>Policy:</strong> {policy.policy_name}
+                                </p>
+
+                                <p>
+                                  <strong>Value:</strong> {policy.policy_value}
+                                </p>
+
+                                {policy.description && (
+                                  <p>
+                                    <strong>Description:</strong>{" "}
+                                    {policy.description}
+                                  </p>
+                                )}
+
+                                {policy.program_id && (
+                                  <p>
+                                    <strong>Program ID:</strong>{" "}
+                                    {policy.program_id}
+                                  </p>
+                                )}
+
+                                <p>
+                                  <strong>Policy ID:</strong> {policy.id}
+                                </p>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            </>
           ) : (
             <div className="dashboard-grid">
               <div className="dashboard-card">
-                <div className="card-icon">
-                  🏫
-                </div>
+                <div className="card-icon">🏫</div>
 
-                <h2>
-                  University & Program
-                </h2>
+                <h2>University & Program</h2>
 
-                <p>
-                  Select your university and
-                  academic program.
-                </p>
+                <p>Select your university and academic program.</p>
 
-                <button className="card-button">
-                  Select Program
-                </button>
+                <button className="card-button">Select Program</button>
               </div>
 
               <div className="dashboard-card">
-                <div className="card-icon">
-                  📚
-                </div>
+                <div className="card-icon">📚</div>
 
-                <h2>
-                  Completed Courses
-                </h2>
+                <h2>Completed Courses</h2>
 
-                <p>
-                  Add the courses you have
-                  already completed.
-                </p>
+                <p>Add the courses you have already completed.</p>
 
-                <button className="card-button">
-                  Add Courses
-                </button>
+                <button className="card-button">Add Courses</button>
               </div>
 
               <div className="dashboard-card">
-                <div className="card-icon">
-                  📋
-                </div>
+                <div className="card-icon">📋</div>
 
-                <h2>
-                  Study Plan
-                </h2>
+                <h2>Study Plan</h2>
 
-                <p>
-                  Generate a semester-by-semester
-                  course plan.
-                </p>
+                <p>Generate a semester-by-semester course plan.</p>
 
                 <button
                   className="card-button"
@@ -3835,26 +3182,17 @@ return (
               </div>
 
               <div className="dashboard-card">
-                <div className="card-icon">
-                  📊
-                </div>
+                <div className="card-icon">📊</div>
 
-                <h2>
-                  Progress
-                </h2>
+                <h2>Progress</h2>
 
-                <p>
-                  Track your completed credits
-                  and graduation progress.
-                </p>
+                <p>Track your completed credits and graduation progress.</p>
 
-                <button className="card-button">
-                  View Progress
-                </button>
+                <button className="card-button">View Progress</button>
               </div>
             </div>
           )}
-                    {userRole === "student" && showStudyPlan && (
+          {userRole === "student" && showStudyPlan && (
             <div className="study-plan-section">
               <div className="study-plan-header">
                 <h2>📋 Create Study Plan</h2>
@@ -3868,8 +3206,8 @@ return (
               </div>
 
               <p>
-                Generate a semester-by-semester plan based on your
-                completed courses and program requirements.
+                Generate a semester-by-semester plan based on your completed
+                courses and program requirements.
               </p>
 
               <div className="study-plan-form">
@@ -3878,17 +3216,11 @@ return (
 
                   <select
                     value={planStrategy}
-                    onChange={(event) =>
-                      setPlanStrategy(event.target.value)
-                    }
+                    onChange={(event) => setPlanStrategy(event.target.value)}
                   >
-                    <option value="fastest">
-                      Fastest Graduation
-                    </option>
+                    <option value="fastest">Fastest Graduation</option>
 
-                    <option value="balanced">
-                      Balanced Workload
-                    </option>
+                    <option value="balanced">Balanced Workload</option>
                   </select>
                 </div>
 
@@ -3910,9 +3242,7 @@ return (
 
                   <select
                     value={startTerm}
-                    onChange={(event) =>
-                      setStartTerm(event.target.value)
-                    }
+                    onChange={(event) => setStartTerm(event.target.value)}
                   >
                     <option value="Spring">Spring</option>
                     <option value="Summer">Summer</option>
@@ -3928,9 +3258,7 @@ return (
                     min="2000"
                     max="2100"
                     value={startYear}
-                    onChange={(event) =>
-                      setStartYear(event.target.value)
-                    }
+                    onChange={(event) => setStartYear(event.target.value)}
                   />
                 </div>
 
@@ -3939,22 +3267,16 @@ return (
                   onClick={generateStudyPlan}
                   disabled={isGeneratingPlan}
                 >
-                  {isGeneratingPlan
-                    ? "Generating..."
-                    : "Generate Study Plan"}
+                  {isGeneratingPlan ? "Generating..." : "Generate Study Plan"}
                 </button>
               </div>
 
               {studyPlanMessage && (
-                <div className="success-message">
-                  {studyPlanMessage}
-                </div>
+                <div className="success-message">{studyPlanMessage}</div>
               )}
 
               {studyPlanError && (
-                <div className="error-message">
-                  {studyPlanError}
-                </div>
+                <div className="error-message">{studyPlanError}</div>
               )}
 
               {studyPlan.length > 0 && (
@@ -3962,37 +3284,23 @@ return (
                   <h2>Generated Study Plan</h2>
 
                   {studyPlan.map((semester) => (
-                    <div
-                      className="dashboard-card"
-                      key={semester.semester}
-                    >
-                      <h3>
-                        Semester {semester.semester}
-                      </h3>
+                    <div className="dashboard-card" key={semester.semester}>
+                      <h3>Semester {semester.semester}</h3>
 
                       <p>
                         {semester.term} {semester.academic_year}
                       </p>
 
                       {semester.courses.map((course) => (
-                        <div
-                          key={course.code}
-                          className="planned-course"
-                        >
-                          <strong>
-                            {course.code}
-                          </strong>
+                        <div key={course.code} className="planned-course">
+                          <strong>{course.code}</strong>
 
-                          <span>
-                            {course.credits} credits
-                          </span>
+                          <span>{course.credits} credits</span>
                         </div>
                       ))}
 
                       <p>
-                        <strong>
-                          Total Credits: {semester.total_credits}
-                        </strong>
+                        <strong>Total Credits: {semester.total_credits}</strong>
                       </p>
                     </div>
                   ))}
@@ -4014,27 +3322,18 @@ return (
     <div className="app">
       <div className="auth-container">
         <div className="auth-card">
-          <div className="logo">
-            🎓
-          </div>
+          <div className="logo">🎓</div>
 
-          <h1>
-            Student Course Planner
-          </h1>
+          <h1>Student Course Planner</h1>
 
           <p className="subtitle">
-            Plan your courses. Track your
-            progress. Graduate on time.
+            Plan your courses. Track your progress. Graduate on time.
           </p>
 
           <div className="tabs">
             <button
               type="button"
-              className={
-                isLogin
-                  ? "tab active"
-                  : "tab"
-              }
+              className={isLogin ? "tab active" : "tab"}
               onClick={() => {
                 setIsLogin(true);
                 setMessage("");
@@ -4046,11 +3345,7 @@ return (
 
             <button
               type="button"
-              className={
-                !isLogin
-                  ? "tab active"
-                  : "tab"
-              }
+              className={!isLogin ? "tab active" : "tab"}
               onClick={() => {
                 setIsLogin(false);
                 setMessage("");
@@ -4065,110 +3360,67 @@ return (
             {!isLogin && (
               <>
                 <div className="form-group">
-                  <label>
-                    Full Name
-                  </label>
+                  <label>Full Name</label>
 
                   <input
                     type="text"
                     value={fullName}
-                    onChange={(event) =>
-                      setFullName(
-                        event.target.value
-                      )
-                    }
+                    onChange={(event) => setFullName(event.target.value)}
                     placeholder="Enter your full name"
                     required
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>
-                    Register As
-                  </label>
+                  <label>Register As</label>
 
                   <select
                     value={role}
-                    onChange={(event) =>
-                      setRole(
-                        event.target.value
-                      )
-                    }
+                    onChange={(event) => setRole(event.target.value)}
                   >
-                    <option value="student">
-                      Student
-                    </option>
+                    <option value="student">Student</option>
 
-                    <option value="coordinator">
-                      University Coordinator
-                    </option>
+                    <option value="coordinator">University Coordinator</option>
                   </select>
                 </div>
               </>
             )}
 
             <div className="form-group">
-              <label>
-                Email
-              </label>
+              <label>Email</label>
 
               <input
                 type="email"
                 value={email}
-                onChange={(event) =>
-                  setEmail(
-                    event.target.value
-                  )
-                }
+                onChange={(event) => setEmail(event.target.value)}
                 placeholder="Enter your email"
                 required
               />
             </div>
 
             <div className="form-group">
-              <label>
-                Password
-              </label>
+              <label>Password</label>
 
               <input
                 type="password"
                 value={password}
-                onChange={(event) =>
-                  setPassword(
-                    event.target.value
-                  )
-                }
+                onChange={(event) => setPassword(event.target.value)}
                 placeholder="Enter your password"
                 required
               />
             </div>
 
-            <button
-              type="submit"
-              className="submit-button"
-            >
-              {isLogin
-                ? "Login"
-                : "Create Account"}
+            <button type="submit" className="submit-button">
+              {isLogin ? "Login" : "Create Account"}
             </button>
           </form>
 
-          {message && (
-            <div className="success-message">
-              {message}
-            </div>
-          )}
+          {message && <div className="success-message">{message}</div>}
 
-          {error && (
-            <div className="error-message">
-              {error}
-            </div>
-          )}
+          {error && <div className="error-message">{error}</div>}
 
           <p className="switch-text">
-            {isLogin
-              ? "Don't have an account?"
-              : "Already have an account?"}
+            {isLogin ? "Don't have an account?" : "Already have an account?"}
 
             <button
               type="button"
@@ -4179,9 +3431,7 @@ return (
                 setError("");
               }}
             >
-              {isLogin
-                ? "Register"
-                : "Login"}
+              {isLogin ? "Register" : "Login"}
             </button>
           </p>
         </div>

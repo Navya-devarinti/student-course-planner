@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import shutil
 
@@ -13,6 +14,14 @@ from app.services.course_importer import import_courses_from_csv
 from app.services.prerequisite_importer import import_prerequisites_from_csv
 from app.services.course_offering_importer import import_course_offerings_from_csv
 from app.services.policy_importer import import_policies_from_csv
+from app.services.document_processor import process_pdf
+from app.services.course_importer import import_courses_from_pdf
+from app.requirements.importer import import_degree_requirements
+from app.services.document_processor import (
+    process_pdf,
+    process_pdf_courses,
+)
+
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -133,6 +142,11 @@ def upload_document(
             )
 
             document.processing_status = "processed"
+
+        elif extension == ".pdf":
+            document.extracted_text = process_pdf(str(destination))
+            document.processing_status = "processed"
+
         else:
             document.processing_status = "uploaded"
         db.commit()
@@ -217,18 +231,17 @@ def get_university_documents(
         for document in documents
     ]
 @router.post("/{document_id}/approve")
+@router.post("/{document_id}/approve")
 def approve_document(
     document_id: int,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
-    if current_user["role"] != "coordinator":
+    if current_user["role"] not in ["coordinator", "platform_admin"]:
         raise HTTPException(
             status_code=403,
-            detail="Only coordinators can approve academic documents.",
+            detail="Only coordinators or platform admins can approve documents.",
         )
-
-    coordinator_id = int(current_user["user_id"])
 
     document = (
         db.query(AcademicDocument)
@@ -244,22 +257,33 @@ def approve_document(
 
     university = (
         db.query(University)
-        .join(
-            university_coordinators,
-            university_coordinators.c.university_id == University.id,
-        )
-        .filter(
-            University.id == document.university_id,
-            university_coordinators.c.user_id == coordinator_id,
-        )
+        .filter(University.id == document.university_id)
         .first()
     )
 
     if not university:
         raise HTTPException(
-            status_code=403,
-            detail="You are not assigned to this university.",
+            status_code=404,
+            detail="University not found.",
         )
+
+    if current_user["role"] == "coordinator":
+        coordinator_assignment = (
+            db.query(university_coordinators)
+            .filter(
+                university_coordinators.c.university_id
+                == document.university_id,
+                university_coordinators.c.user_id
+                == current_user["user_id"],
+            )
+            .first()
+        )
+
+        if not coordinator_assignment:
+            raise HTTPException(
+                status_code=403,
+                detail="You are not assigned to this university.",
+            )
 
     if document.processing_status != "processed":
         raise HTTPException(
@@ -271,6 +295,28 @@ def approve_document(
         raise HTTPException(
             status_code=400,
             detail="Document is already approved.",
+        )
+
+    if (
+        document.file_type == "pdf"
+        and document.document_type == "degree_requirements"
+    ):
+        file_path = document.file_path
+
+        import_courses_from_pdf(
+            db=db,
+            file_path=file_path,
+            university_id=document.university_id,
+            program_id=document.program_id,
+        )
+
+        records = process_pdf_courses(file_path)
+
+        import_degree_requirements(
+            db=db,
+            records=records,
+            university_id=document.university_id,
+            program_id=document.program_id,
         )
 
     document.approval_status = "approved"
