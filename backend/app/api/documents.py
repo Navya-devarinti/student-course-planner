@@ -14,10 +14,10 @@ from app.services.course_importer import import_courses_from_csv
 from app.services.prerequisite_importer import import_prerequisites_from_csv
 from app.services.course_offering_importer import import_course_offerings_from_csv
 from app.services.policy_importer import import_policies_from_csv
-from app.services.document_processor import process_pdf
 from app.services.course_importer import import_courses_from_pdf
 from app.requirements.importer import import_degree_requirements
 from app.services.document_processor import (
+    process_csv,
     process_pdf,
     process_pdf_courses,
 )
@@ -108,6 +108,22 @@ def upload_document(
 
     try:
         if extension == ".csv" and document_type == "degree_requirements":
+            if not program_id:
+                raise ValueError(
+                    "A program must be selected for degree requirements."
+                )
+
+            records = process_csv(str(destination))
+
+            import_degree_requirements(
+                db=db,
+                records=records,
+                university_id=university_id,
+                program_id=program_id,
+            )
+
+            document.processing_status = "processed"
+        elif extension == ".csv" and document_type == "course_catalog":
             import_courses_from_csv(
                 db=db,
                 file_path=str(destination),
@@ -116,7 +132,6 @@ def upload_document(
             )
 
             document.processing_status = "processed"
-
         elif extension == ".csv" and document_type == "prerequisites":
             import_prerequisites_from_csv(
                 db=db,
