@@ -246,7 +246,6 @@ def get_university_documents(
         for document in documents
     ]
 @router.post("/{document_id}/approve")
-@router.post("/{document_id}/approve")
 def approve_document(
     document_id: int,
     db: Session = Depends(get_db),
