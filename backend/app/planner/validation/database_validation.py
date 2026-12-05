@@ -232,7 +232,7 @@ class DatabaseValidationService:
         )
 
         return any(
-            offering["term"] == term
+            offering["term"].strip().lower() == term.strip().lower()
             and offering["academic_year"] == academic_year
             and offering["is_available"]
             for offering in offerings
