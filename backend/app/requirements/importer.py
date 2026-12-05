@@ -172,6 +172,5 @@ def import_degree_requirements(
         program.total_credits - category_totals["Core Requirements"],
     )
 
-    db.commit()
 
     return imported_nodes
