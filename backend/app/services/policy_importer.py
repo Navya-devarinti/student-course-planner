@@ -106,6 +106,5 @@ def import_policies_from_csv(
 
             imported_policies.append(policy)
 
-    db.commit()
 
     return imported_policies

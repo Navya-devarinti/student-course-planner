@@ -14,6 +14,9 @@ from app.services.course_importer import import_courses_from_csv
 from app.services.prerequisite_importer import import_prerequisites_from_csv
 from app.services.course_offering_importer import import_course_offerings_from_csv
 from app.services.policy_importer import import_policies_from_csv
+from app.services.prerequisite_importer import process_prerequisite_csv
+from app.services.course_offering_importer import process_course_offerings_csv
+from app.services.policy_importer import process_policy_csv
 from app.services.course_importer import import_courses_from_pdf
 from app.requirements.importer import import_degree_requirements
 from app.services.document_processor import (
@@ -74,12 +77,30 @@ def upload_document(
     safe_filename = Path(file.filename).name
     extension = Path(safe_filename).suffix.lower()
 
-    allowed_extensions = {".pdf", ".csv", ".xlsx", ".xls"}
+    supported_csv_types = {
+        "degree_requirements",
+        "course_catalog",
+        "prerequisites",
+        "course_offerings",
+        "university_policy",
+    }
 
-    if extension not in allowed_extensions:
+    if extension not in {".pdf", ".csv"}:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported file type. Use PDF, CSV, XLSX, or XLS.",
+            detail="Unsupported file type. Use PDF or CSV.",
+        )
+
+    if extension == ".csv" and document_type not in supported_csv_types:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported CSV document type: {document_type}",
+        )
+
+    if extension == ".pdf" and document_type != "degree_requirements":
+        raise HTTPException(
+            status_code=400,
+            detail="PDF uploads are currently supported only for degree requirements.",
         )
 
     university_directory = UPLOAD_DIR / str(university_id)
@@ -107,69 +128,63 @@ def upload_document(
     db.refresh(document)
 
     try:
-        if extension == ".csv" and document_type == "degree_requirements":
-            if not program_id:
+        if extension == ".csv":
+            if document_type == "degree_requirements":
+                if not program_id:
+                    raise ValueError(
+                        "A program must be selected for degree requirements."
+                    )
+                process_csv(str(destination))
+
+            elif document_type == "course_catalog":
+                process_csv(str(destination))
+
+            elif document_type == "prerequisites":
+                process_prerequisite_csv(str(destination))
+
+            elif document_type == "course_offerings":
+                process_course_offerings_csv(str(destination))
+
+            elif document_type == "university_policy":
+                process_policy_csv(str(destination))
+
+            else:
                 raise ValueError(
-                    "A program must be selected for degree requirements."
+                    f"Unsupported CSV document type: {document_type}"
                 )
-
-            records = process_csv(str(destination))
-
-            import_degree_requirements(
-                db=db,
-                records=records,
-                university_id=university_id,
-                program_id=program_id,
-            )
-
-            document.processing_status = "processed"
-        elif extension == ".csv" and document_type == "course_catalog":
-            import_courses_from_csv(
-                db=db,
-                file_path=str(destination),
-                university_id=university_id,
-                program_id=program_id,
-            )
-
-            document.processing_status = "processed"
-        elif extension == ".csv" and document_type == "prerequisites":
-            import_prerequisites_from_csv(
-                db=db,
-                file_path=str(destination),
-                university_id=university_id,
-            )
-
-            document.processing_status = "processed"
-        elif extension == ".csv" and document_type == "course_offerings":
-            import_course_offerings_from_csv(
-                db=db,
-                file_path=str(destination),
-                university_id=university_id,
-            )
-
-            document.processing_status = "processed"
-        elif extension == ".csv" and document_type == "university_policy":
-            import_policies_from_csv(
-                db=db,
-                file_path=str(destination),
-                university_id=university_id,
-                program_id=program_id,
-            )
 
             document.processing_status = "processed"
 
         elif extension == ".pdf":
             document.extracted_text = process_pdf(str(destination))
+
+            if document_type == "degree_requirements":
+                if not program_id:
+                    raise ValueError(
+                        "A program must be selected for degree requirements."
+                    )
+                process_pdf_courses(str(destination))
+
             document.processing_status = "processed"
 
         else:
             document.processing_status = "uploaded"
+
         db.commit()
         db.refresh(document)
 
     except Exception as exc:
-        document.processing_status = "failed"
-        db.commit()
+        db.rollback()
+
+        document = (
+            db.query(AcademicDocument)
+            .filter(AcademicDocument.id == document.id)
+            .first()
+        )
+
+        if document:
+            document.processing_status = "failed"
+            db.commit()
 
         raise HTTPException(
             status_code=400,
@@ -311,32 +326,105 @@ def approve_document(
             detail="Document is already approved.",
         )
 
-    if (
-        document.file_type == "pdf"
-        and document.document_type == "degree_requirements"
-    ):
+    try:
         file_path = document.file_path
 
-        import_courses_from_pdf(
-            db=db,
-            file_path=file_path,
-            university_id=document.university_id,
-            program_id=document.program_id,
+        if document.file_type == "csv":
+
+            if document.document_type == "degree_requirements":
+                if not document.program_id:
+                    raise ValueError(
+                        "A program must be selected for degree requirements."
+                    )
+
+                records = process_csv(file_path)
+
+                import_degree_requirements(
+                    db=db,
+                    records=records,
+                    university_id=document.university_id,
+                    program_id=document.program_id,
+                )
+
+            elif document.document_type == "course_catalog":
+                import_courses_from_csv(
+                    db=db,
+                    file_path=file_path,
+                    university_id=document.university_id,
+                    program_id=document.program_id,
+                )
+
+            elif document.document_type == "prerequisites":
+                import_prerequisites_from_csv(
+                    db=db,
+                    file_path=file_path,
+                    university_id=document.university_id,
+                )
+
+            elif document.document_type == "course_offerings":
+                import_course_offerings_from_csv(
+                    db=db,
+                    file_path=file_path,
+                    university_id=document.university_id,
+                )
+
+            elif document.document_type == "university_policy":
+                import_policies_from_csv(
+                    db=db,
+                    file_path=file_path,
+                    university_id=document.university_id,
+                    program_id=document.program_id,
+                )
+
+            else:
+                raise ValueError(
+                    f"Unsupported CSV document type: {document.document_type}"
+                )
+
+        elif (
+            document.file_type == "pdf"
+            and document.document_type == "degree_requirements"
+        ):
+            if not document.program_id:
+                raise ValueError(
+                    "A program must be selected for degree requirements."
+                )
+
+            records = process_pdf_courses(file_path)
+
+            import_courses_from_pdf(
+                db=db,
+                file_path=file_path,
+                university_id=document.university_id,
+                program_id=document.program_id,
+            )
+
+            import_degree_requirements(
+                db=db,
+                records=records,
+                university_id=document.university_id,
+                program_id=document.program_id,
+            )
+
+        else:
+            raise ValueError(
+                f"No importer is available for file type "
+                f"'{document.file_type}' and document type "
+                f"'{document.document_type}'."
+            )
+
+        document.approval_status = "approved"
+
+        db.commit()
+        db.refresh(document)
+
+    except Exception as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"Document approval failed: {str(exc)}",
         )
-
-        records = process_pdf_courses(file_path)
-
-        import_degree_requirements(
-            db=db,
-            records=records,
-            university_id=document.university_id,
-            program_id=document.program_id,
-        )
-
-    document.approval_status = "approved"
-
-    db.commit()
-    db.refresh(document)
 
     return {
         "message": "Document approved successfully.",
