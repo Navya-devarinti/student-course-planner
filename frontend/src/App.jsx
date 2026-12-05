@@ -74,6 +74,8 @@ function App() {
   const [studentProfile, setStudentProfile] = useState(null);
   const [requirements, setRequirements] = useState(null);
   const [requirementsError, setRequirementsError] = useState("");
+  const [degreeProgress, setDegreeProgress] = useState(null);
+  const [degreeProgressError, setDegreeProgressError] = useState("");
   const [completedCourses, setCompletedCourses] = useState([]);
   const [studentCourses, setStudentCourses] = useState([]);
   const [studentDashboardMessage, setStudentDashboardMessage] = useState("");
@@ -339,13 +341,13 @@ function App() {
         },
         body: JSON.stringify({
           strategy: planStrategy,
+          max_credits_per_semester: Number(maxCreditsPerSemester) || 9,
           start_term: startTerm,
           start_year: Number(startYear),
         }),
       });
 
       const data = await response.json();
-
       if (!response.ok) {
         throw new Error(data.detail || "Failed to generate study plan.");
       }
@@ -1162,7 +1164,42 @@ function App() {
       );
     }
   };
+  const loadStudentDegreeProgress = async () => {
+    setDegreeProgressError("");
 
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      setDegreeProgressError("You are not logged in.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        "http://localhost:8000/requirements/progress",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Failed to load degree progress.",
+        );
+      }
+
+      setDegreeProgress(data);
+    } catch (err) {
+      setDegreeProgressError(
+        err.message || "Failed to load degree progress.",
+      );
+    }
+  };
   const loadCompletedCourses = async () => {
     setStudentDashboardError("");
 
@@ -1373,6 +1410,7 @@ function App() {
 
     if (studentProfile?.program_id) {
       loadStudentRequirements(studentProfile.program_id);
+      loadStudentDegreeProgress();
     }
   }, [studentProfile]);
 
@@ -1863,6 +1901,95 @@ function App() {
                 </button>
               </form>
             </div>
+            
+            <div className="dashboard-card">
+              <h2>Degree Progress</h2>
+
+              {degreeProgressError && (
+                <p className="error-message">{degreeProgressError}</p>
+              )}
+
+              {!degreeProgress && !degreeProgressError && (
+                <p>Loading degree progress...</p>
+              )}
+
+              {degreeProgress && (
+                <div className="requirements-section">
+                  <h3>{degreeProgress.program_name}</h3>
+
+                  <h2>
+                    {Math.round(
+                      ((degreeProgress.completed_credits +
+                        degreeProgress.in_progress_credits) /
+                        degreeProgress.total_required_credits) * 100
+                     )}% Complete
+                  </h2>
+
+                  <p>
+                    {degreeProgress.completed_credits +
+                      degreeProgress.in_progress_credits} of{" "}
+                    {degreeProgress.total_required_credits} credits
+                  </p>
+
+                  <progress
+                    value={
+                      degreeProgress.completed_credits +
+                      degreeProgress.in_progress_credits
+                  }
+                  max={degreeProgress.total_required_credits}
+                  style={{ width: "100%", height: "16px" }}
+                />
+
+                <p>
+                  <strong>Completed:</strong>{" "}
+                  {degreeProgress.completed_credits} credits
+                </p>
+
+                <p>
+                  <strong>In Progress:</strong>{" "}
+                  {degreeProgress.in_progress_credits} credits
+                </p>
+
+                <p>
+                  <strong>Remaining:</strong>{" "}
+                  {degreeProgress.remaining_credits} credits
+                </p>
+
+                {degreeProgress.categories.map((category) => (
+                  <div
+                    key={category.category}
+                    className="requirement-category"
+                  >
+                    <h4>{category.category}</h4>
+
+                    <p>
+                      Required: {category.required_credits} credits
+                    </p>
+
+                    <p>
+                      Completed: {category.completed_credits} credits
+                    </p>
+
+                    <p>
+                      In Progress: {category.in_progress_credits} credits
+                    </p>
+
+                    <p>
+                      Remaining: {category.remaining_credits} credits
+                    </p>
+
+                    {category.missing_course_options > 0 && (
+                      <p className="error-message">
+                        Additional course options needed:{" "}
+                        {category.missing_course_options} credits
+                      </p>
+                     )}
+                   </div>
+                 ))}
+               </div>
+             )}
+           </div>
+
             <div className="dashboard-card">
               <h2>Degree Requirements</h2>
 

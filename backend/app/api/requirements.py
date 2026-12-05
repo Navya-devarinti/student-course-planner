@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.requirement import RequirementNode
+from app.requirements.progress import calculate_degree_progress
+from app.models.student_profile import StudentProfile
 
 
 router = APIRouter(
@@ -70,3 +72,40 @@ def get_program_requirements(
         )
 
     return build_node(root)
+@router.get("/progress")
+def get_student_degree_progress(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    if current_user["role"] != "student":
+        raise HTTPException(
+            status_code=403,
+            detail="Only students can view their degree progress.",
+        )
+
+    student = (
+        db.query(StudentProfile)
+        .filter(
+            StudentProfile.user_id == current_user["user_id"]
+        )
+        .first()
+    )
+
+    if student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student profile not found.",
+        )
+
+    try:
+        return calculate_degree_progress(
+            db=db,
+            student_profile_id=student.id,
+            program_id=student.program_id,
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error),
+        )

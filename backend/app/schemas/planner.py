@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel, Field
 
 
@@ -37,8 +38,29 @@ class PlannedSemesterResponse(BaseModel):
     total_credits: int
 
 
+class CategoryProgressResponse(BaseModel):
+    category: str
+    required_credits: int
+    completed_credits: int
+    in_progress_credits: int
+    remaining_credits: int
+    listed_course_credits: int
+    missing_course_options: int
+
+
+class DegreeProgressResponse(BaseModel):
+    program_id: int
+    program_name: str
+    total_required_credits: int
+    completed_credits: int
+    in_progress_credits: int
+    remaining_credits: int
+    categories: list[CategoryProgressResponse]
+
+
 class GeneratePlanResponse(BaseModel):
     strategy: str
     start_term: str
     start_year: int
     semesters: list[PlannedSemesterResponse]
+    degree_progress: DegreeProgressResponse | None = None

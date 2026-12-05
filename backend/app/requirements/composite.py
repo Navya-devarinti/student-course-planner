@@ -1,12 +1,10 @@
+
 from abc import ABC, abstractmethod
 
 
 class RequirementComponent(ABC):
     """
     Component in the Composite Pattern.
-
-    Both individual course requirements and groups of
-    requirements can be treated through the same interface.
     """
 
     @abstractmethod
@@ -20,7 +18,7 @@ class RequirementComponent(ABC):
 
 class CourseRequirement(RequirementComponent):
     """
-    Leaf node representing one required course.
+    Leaf node representing one course requirement.
     """
 
     def __init__(self, name: str, credits: int):
@@ -39,14 +37,22 @@ class RequirementGroup(RequirementComponent):
     Composite node containing other requirements.
     """
 
-    def __init__(self, name: str):
+    def __init__(
+        self,
+        name: str,
+        required_credits: int | None = None,
+    ):
         self.name = name
         self.children = []
+        self.required_credits = required_credits
 
     def add(self, requirement: RequirementComponent):
         self.children.append(requirement)
 
     def get_required_credits(self) -> int:
+        if self.required_credits is not None:
+            return self.required_credits
+
         return sum(
             child.get_required_credits()
             for child in self.children
