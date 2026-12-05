@@ -19,8 +19,8 @@ class CourseOfferingHandler(ValidationHandler):
             (
                 offering
                 for offering in offerings
-                if offering["term"] == requested_term
-                and offering["academic_year"] == requested_year
+                if offering["term"].strip().lower() == requested_term.strip().lower()
+		and offering["academic_year"] == requested_year
             ),
             None,
         )
