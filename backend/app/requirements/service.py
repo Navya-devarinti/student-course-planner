@@ -43,8 +43,10 @@ def build_requirement_tree(
             )
 
         else:
-            component = RequirementGroup(node.name)
-
+            component = RequirementGroup(
+                name=node.name,
+                required_credits=node.credits_required,
+            )
         components[node.id] = component
 
     root = None

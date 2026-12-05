@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
-
+from app.requirements.progress import calculate_degree_progress
+from app.models.student_profile import StudentProfile
 from app.dependencies import get_current_user
 from app.database import get_db
 from app.planner.database_planner import DatabasePlannerService
@@ -66,6 +67,24 @@ def generate_plan(
             )
         )
 
+    student_profile = (
+        db.query(StudentProfile)
+        .filter(
+            StudentProfile.user_id
+            == int(current_user["user_id"])
+         )
+         .first()
+    )
+
+    degree_progress = None
+
+    if student_profile:
+        degree_progress = calculate_degree_progress(
+            db=db,
+            student_profile_id=student_profile.id,
+            program_id=student_profile.program_id,
+        )
+
     return GeneratePlanResponse(
         strategy=plan.get(
             "strategy",
@@ -80,4 +99,5 @@ def generate_plan(
             request.start_year,
         ),
         semesters=semesters,
+        degree_progress=degree_progress,
     )

@@ -1,0 +1,6 @@
+course_code,course_name,credits,category
+CS 501,Advanced Computer Science,3,Core
+CS 502,Database Systems,3,Core
+CS 503,Machine Learning,3,Core
+CS 504,Cloud Computing,3,Elective
+CS 505,AI Engineering,3,Elective

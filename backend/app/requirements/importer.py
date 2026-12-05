@@ -1,3 +1,4 @@
+
 from sqlalchemy.orm import Session
 
 from app.models.course import Course
@@ -11,12 +12,6 @@ def import_degree_requirements(
     university_id: int,
     program_id: int,
 ) -> list[RequirementNode]:
-    """
-    Create or update a requirement tree for a program
-    using extracted degree-requirement course records.
-
-    Existing courses and requirement nodes are reused.
-    """
 
     program = (
         db.query(Program)
@@ -32,7 +27,6 @@ def import_degree_requirements(
             "The selected program does not belong to the selected university."
         )
 
-    # Find the existing root requirement node.
     root = (
         db.query(RequirementNode)
         .filter(
@@ -51,40 +45,67 @@ def import_degree_requirements(
             credits_required=program.total_credits,
             sort_order=0,
         )
-
         db.add(root)
         db.flush()
 
-    # Reuse an existing category if one already exists.
-    # For the current program, this is "Core Requirements".
-    category = (
-        db.query(RequirementNode)
-        .filter(
-            RequirementNode.program_id == program_id,
-            RequirementNode.parent_id == root.id,
-            RequirementNode.node_type == "category",
-        )
-        .order_by(RequirementNode.sort_order, RequirementNode.id)
-        .first()
-    )
+    root.credits_required = program.total_credits
 
-    if not category:
-        category = RequirementNode(
-            program_id=program_id,
-            parent_id=root.id,
-            name="Degree Courses",
-            node_type="category",
-            group_rule="ALL",
-            sort_order=0,
+    categories = {}
+
+    for name, order in [
+        ("Core Requirements", 1),
+        ("Elective Requirements", 2),
+    ]:
+        category = (
+            db.query(RequirementNode)
+            .filter(
+                RequirementNode.program_id == program_id,
+                RequirementNode.parent_id == root.id,
+                RequirementNode.node_type == "category",
+                RequirementNode.name == name,
+            )
+            .first()
         )
 
-        db.add(category)
-        db.flush()
+        if not category:
+            category = RequirementNode(
+                program_id=program_id,
+                parent_id=root.id,
+                name=name,
+                node_type="category",
+                group_rule="ALL" if name == "Core Requirements" else "CREDITS",
+                credits_required=0,
+                sort_order=order,
+            )
+            db.add(category)
+            db.flush()
+
+        category.sort_order = order
+        categories[name] = category
 
     imported_nodes = []
+    category_totals = {
+        "Core Requirements": 0,
+        "Elective Requirements": 0,
+    }
+    category_positions = {
+        "Core Requirements": 0,
+        "Elective Requirements": 0,
+    }
 
-    for index, record in enumerate(records, start=1):
+    for record in records:
         course_code = record["course_code"].strip()
+        course_name = record["course_name"].strip()
+        credits = int(record["credits"])
+
+        raw_category = record.get("category", "Core").strip().lower()
+
+        if raw_category in ("elective", "electives"):
+            category_name = "Elective Requirements"
+        else:
+            category_name = "Core Requirements"
+
+        category = categories[category_name]
 
         course = (
             db.query(Course)
@@ -98,33 +119,30 @@ def import_degree_requirements(
         if not course:
             course = Course(
                 code=course_code,
-                name=record["course_name"].strip(),
-                credits=record["credits"],
+                name=course_name,
+                credits=credits,
                 university_id=university_id,
             )
-
             db.add(course)
             db.flush()
         else:
-            # Keep the course information synchronized
-            # with the latest approved document.
-            course.name = record["course_name"].strip()
-            course.credits = record["credits"]
+            course.name = course_name
+            course.credits = credits
 
-        # Associate the course with the program.
         if course not in program.courses:
             program.courses.append(course)
 
-        # Reuse an existing requirement node for this course.
         node = (
             db.query(RequirementNode)
             .filter(
                 RequirementNode.program_id == program_id,
-                RequirementNode.parent_id == category.id,
                 RequirementNode.course_id == course.id,
             )
             .first()
         )
+
+        category_positions[category_name] += 1
+        category_totals[category_name] += credits
 
         if not node:
             node = RequirementNode(
@@ -133,21 +151,25 @@ def import_degree_requirements(
                 course_id=course.id,
                 name=f"{course.code} - {course.name}",
                 node_type="course",
-                credits_required=course.credits,
-                sort_order=index,
+                credits_required=credits,
+                sort_order=category_positions[category_name],
             )
-
             db.add(node)
         else:
+            node.parent_id = category.id
             node.name = f"{course.code} - {course.name}"
-            node.credits_required = course.credits
-            node.sort_order = index
+            node.credits_required = credits
+            node.sort_order = category_positions[category_name]
 
         imported_nodes.append(node)
 
-    # Update the category credit total.
-    category.credits_required = sum(
-        record["credits"] for record in records
+    categories["Core Requirements"].credits_required = (
+        category_totals["Core Requirements"]
+    )
+
+    categories["Elective Requirements"].credits_required = max(
+        0,
+        program.total_credits - category_totals["Core Requirements"],
     )
 
     db.commit()

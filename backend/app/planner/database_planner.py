@@ -2,6 +2,8 @@ from app.models.student_profile import StudentProfile
 from app.models.completed_course import CompletedCourse
 from app.models.in_progress_course import InProgressCourse
 from app.models.course import Course
+from app.models.program import Program
+from app.models.requirement import RequirementNode
 
 from app.planner.fastest_graduation import (
     FastestGraduationStrategy,
@@ -69,21 +71,42 @@ class DatabasePlannerService:
             | in_progress_course_ids
         )
 
+        requirement_course_ids = {
+            row.course_id
+            for row in (
+                self.db.query(RequirementNode.course_id)
+                .filter(
+                    RequirementNode.program_id
+                    == student_profile.program_id,
+                    RequirementNode.course_id.isnot(None),
+                )
+                .all()
+            )
+        }
+
+        if not requirement_course_ids:
+            raise ValueError(
+                "No course requirements have been configured "
+                "for this program. Ask the coordinator to upload "
+                "the degree requirements."
+            )
+
         courses = (
             self.db.query(Course)
+            .join(Program.courses)
             .filter(
+                Program.id == student_profile.program_id,
                 Course.university_id
-                == student_profile.university_id
+                == student_profile.university_id,
+                Course.id.in_(requirement_course_ids),
             )
             .all()
         )
-
         return [
             course
             for course in courses
             if course.id not in excluded_course_ids
         ]
-
     def get_available_courses(
         self,
         remaining_courses,
@@ -397,24 +420,18 @@ class DatabasePlannerService:
                     {},
                 )
             )
-
-            for course_id in (
-                semester_completed_course_ids
-            ):
-                semester_completed_courses.setdefault(
-                    course_id,
-                    "A",
-                )
-
             semester_context = {
                 **base_context,
                 "completed_courses": (
                     semester_completed_courses
                 ),
-                "in_progress_courses": (
-                    base_context.get(
-                        "in_progress_courses",
-                        set(),
+		"in_progress_courses": (
+                    semester_completed_course_ids
+                    - set(
+                        base_context.get(
+                            "completed_courses",
+                            {},
+                        ).keys()
                     )
                 ),
                 "max_credits_per_semester": (

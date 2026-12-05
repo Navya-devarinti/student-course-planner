@@ -40,6 +40,7 @@ def process_csv(file_path: str) -> list[dict]:
                     "course_code": course_code,
                     "course_name": course_name,
                     "credits": credits,
+                    "category": row.get("category", "Core").strip() or "Core",
                 }
             )
 
