@@ -81,6 +81,19 @@ function App() {
   const [studentDashboardMessage, setStudentDashboardMessage] = useState("");
   const [studentDashboardError, setStudentDashboardError] = useState("");
   const [inProgressCourses, setInProgressCourses] = useState([]);
+    // Student Profile Setup
+  const [studentProfileNotFound, setStudentProfileNotFound] = useState(false);
+  const [studentUniversities, setStudentUniversities] = useState([]);
+  const [studentPrograms, setStudentPrograms] = useState([]);
+  const [selectedStudentUniversityId, setSelectedStudentUniversityId] =
+    useState("");
+  const [selectedStudentProgramId, setSelectedStudentProgramId] =
+    useState("");
+  const [studentProfileSetupError, setStudentProfileSetupError] = useState("");
+  const [studentProfileSetupMessage, setStudentProfileSetupMessage] =
+    useState("");
+  const [isCreatingStudentProfile, setIsCreatingStudentProfile] =
+    useState(false);
   // Study Plan
   const [showStudyPlan, setShowStudyPlan] = useState(false);
   const [planStrategy, setPlanStrategy] = useState("fastest");
@@ -594,7 +607,7 @@ function App() {
     setCourseMessage("");
     setCourseError("");
 
-    if (!selectedUniversityId) {
+    if (!selectedCourseUniversityId) {
       setCourseError("Please enter a university ID.");
       return;
     }
@@ -613,7 +626,7 @@ function App() {
           name: courseName,
           credits: Number(courseCredits),
           description: courseDescription || null,
-          university_id: Number(selectedUniversityId),
+          university_id: Number(selectedCourseUniversityId),
         }),
       });
 
@@ -1066,7 +1079,69 @@ function App() {
       );
     }
   };
+  
+    // Load approved universities for student profile setup
+  const loadStudentUniversities = async () => {
+    setStudentProfileSetupError("");
 
+    const token = localStorage.getItem("access_token");
+
+    try {
+      const response = await fetch("http://localhost:8000/universities/", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setStudentProfileSetupError(
+          data.detail || "Failed to load universities.",
+        );
+        return;
+      }
+
+      setStudentUniversities(data);
+    } catch (err) {
+      setStudentProfileSetupError("Cannot connect to the backend.");
+    }
+  };
+
+  // Load programs for the selected university
+  const loadStudentPrograms = async (universityId) => {
+    setStudentPrograms([]);
+    setSelectedStudentProgramId("");
+    setStudentProfileSetupError("");
+
+    const token = localStorage.getItem("access_token");
+
+    try {
+      const response = await fetch(
+        `http://localhost:8000/programs/university/${universityId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setStudentProfileSetupError(
+          data.detail || "Failed to load programs.",
+        );
+        return;
+      }
+
+      setStudentPrograms(data);
+    } catch (err) {
+      setStudentProfileSetupError("Cannot connect to the backend.");
+    }
+  };
   // Student Dashboard functions go HERE
 
   const loadStudentProfile = async () => {
@@ -1085,17 +1160,78 @@ function App() {
       const data = await response.json();
 
       if (!response.ok) {
-        setStudentDashboardError(
-          data.detail || "Failed to load student profile.",
-        );
+        if (response.status === 404) {
+          setStudentProfile(null);
+          setStudentProfileNotFound(true);
+          setStudentDashboardError("");
+          await loadStudentUniversities();
+        } else {
+          setStudentDashboardError(
+            data.detail || "Failed to load student profile.",
+          );
+        }
         return;
       }
 
+      setStudentProfileNotFound(false);
       setStudentProfile(data);
     } catch (err) {
       setStudentDashboardError(
         "Cannot connect to the backend. Make sure FastAPI is running.",
       );
+    }
+  };
+
+  const handleCreateStudentProfile = async () => {
+    setStudentProfileSetupError("");
+    setStudentProfileSetupMessage("");
+
+    if (!selectedStudentUniversityId || !selectedStudentProgramId) {
+      setStudentProfileSetupError(
+        "Please select both a university and a program.",
+      );
+      return;
+    }
+
+    setIsCreatingStudentProfile(true);
+
+    const token = localStorage.getItem("access_token");
+
+    try {
+      const response = await fetch("http://localhost:8000/students/profile", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          university_id: Number(selectedStudentUniversityId),
+          program_id: Number(selectedStudentProgramId),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setStudentProfileSetupError(
+          data.detail || "Failed to create student profile.",
+        );
+        return;
+      }
+
+      setStudentProfile(data);
+      setStudentProfileNotFound(false);
+      setStudentProfileSetupMessage(
+        "Your academic profile was created successfully!",
+      );
+      setStudentProfileSetupError("");
+
+      loadCompletedCourses();
+      loadInProgressCourses();
+    } catch (err) {
+      setStudentProfileSetupError("Cannot connect to the backend.");
+    } finally {
+      setIsCreatingStudentProfile(false);
     }
   };
 
@@ -1687,6 +1823,75 @@ function App() {
                     <strong>Status</strong>
                     <p>{studentProfile.enrollment_status}</p>
                   </div>
+                </div>
+              ) : studentProfileNotFound ? (
+                <div>
+                  <p>Please select your university and academic program to get started.</p>
+
+                  <div className="form-group">
+                    <label>Select University</label>
+                    <select
+                      value={selectedStudentUniversityId}
+                      onChange={(event) => {
+                        const universityId = event.target.value;
+                        setSelectedStudentUniversityId(universityId);
+                        setStudentPrograms([]);
+                        setSelectedStudentProgramId("");
+
+                        if (universityId) {
+                          loadStudentPrograms(universityId);
+                        }
+                      }}
+                    >
+                      <option value="">Choose your university</option>
+                      {studentUniversities.map((university) => (
+                        <option key={university.id} value={university.id}>
+                          {university.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Select Program</label>
+                    <select
+                      value={selectedStudentProgramId}
+                      onChange={(event) =>
+                        setSelectedStudentProgramId(event.target.value)
+                      }
+                      disabled={!selectedStudentUniversityId || studentPrograms.length === 0}
+                    >
+                      <option value="">Choose your program</option>
+                      {studentPrograms.map((program) => (
+                        <option key={program.id} value={program.id}>
+                          {program.name} ({program.degree_type})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {studentProfileSetupError && (
+                    <div className="error-message">
+                      {studentProfileSetupError}
+                    </div>
+                  )}
+
+                  {studentProfileSetupMessage && (
+                    <div className="success-message">
+                      {studentProfileSetupMessage}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="submit-button"
+                    onClick={handleCreateStudentProfile}
+                    disabled={isCreatingStudentProfile}
+                  >
+                    {isCreatingStudentProfile
+                      ? "Creating Profile..."
+                      : "Create Academic Profile"}
+                  </button>
                 </div>
               ) : (
                 <p>Loading student profile...</p>
