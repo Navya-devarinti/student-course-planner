@@ -43,22 +43,24 @@ def import_course_records(
     imported_courses = []
 
     for record in records:
+        course_code = record["course_code"].strip().upper()
+
         course = (
             db.query(Course)
             .filter(
                 Course.university_id == university_id,
-                Course.code == record["course_code"],
+                Course.code == course_code,
             )
             .first()
         )
 
         if course:
-            course.name = record["course_name"]
+            course.name = record["course_name"].strip()
             course.credits = record["credits"]
         else:
             course = Course(
-                code=record["course_code"],
-                name=record["course_name"],
+                code=course_code,
+                name=record["course_name"].strip(),
                 credits=record["credits"],
                 university_id=university_id,
             )
@@ -73,7 +75,6 @@ def import_course_records(
                 program.courses.append(course)
 
         imported_courses.append(course)
-
 
     return imported_courses
 

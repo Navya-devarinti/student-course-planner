@@ -97,12 +97,14 @@ def upload_document(
             detail=f"Unsupported CSV document type: {document_type}",
         )
 
-    if extension == ".pdf" and document_type != "degree_requirements":
+    if extension == ".pdf" and document_type not in {
+        "degree_requirements",
+        "course_catalog",
+    }:
         raise HTTPException(
             status_code=400,
-            detail="PDF uploads are currently supported only for degree requirements.",
+            detail="PDF uploads are currently supported only for degree requirements and course catalogs.",
         )
-
     university_directory = UPLOAD_DIR / str(university_id)
     university_directory.mkdir(parents=True, exist_ok=True)
 
@@ -158,15 +160,15 @@ def upload_document(
         elif extension == ".pdf":
             document.extracted_text = process_pdf(str(destination))
 
-            if document_type == "degree_requirements":
-                if not program_id:
+            if document_type in {"degree_requirements", "course_catalog"}:
+                if document_type == "degree_requirements" and not program_id:
                     raise ValueError(
                         "A program must be selected for degree requirements."
                     )
+
                 process_pdf_courses(str(destination))
 
             document.processing_status = "processed"
-
         else:
             document.processing_status = "uploaded"
 
@@ -381,24 +383,42 @@ def approve_document(
                     f"Unsupported CSV document type: {document.document_type}"
                 )
 
-        elif (
-            document.file_type == "pdf"
-            and document.document_type == "degree_requirements"
-        ):
-            if not document.program_id:
-                raise ValueError(
-                    "A program must be selected for degree requirements."
+        elif document.file_type == "pdf":
+            if document.document_type == "course_catalog":
+                import_courses_from_pdf(
+                    db=db,
+                    file_path=file_path,
+                    university_id=document.university_id,
+                    program_id=document.program_id,
                 )
 
-            records = process_pdf_courses(file_path)
+            elif document.document_type == "degree_requirements":
+                if not document.program_id:
+                    raise ValueError(
+                        "A program must be selected for degree requirements."
+                    )
 
-            import_courses_from_pdf(
-                db=db,
-                file_path=file_path,
-                university_id=document.university_id,
-                program_id=document.program_id,
-            )
+                records = process_pdf_courses(file_path)
 
+                import_courses_from_pdf(
+                    db=db,
+                    file_path=file_path,
+                    university_id=document.university_id,
+                    program_id=document.program_id,
+                )
+
+                import_degree_requirements(
+                    db=db,
+                    records=records,
+                    university_id=document.university_id,
+                    program_id=document.program_id,
+                )
+
+            else:
+                raise ValueError(
+                    f"PDF import is not supported for document type "
+                    f"'{document.document_type}'."
+                )
             import_degree_requirements(
                 db=db,
                 records=records,

@@ -59,8 +59,18 @@ class DegreeProgressResponse(BaseModel):
 
 
 class GeneratePlanResponse(BaseModel):
+    plan_id: int
     strategy: str
     start_term: str
     start_year: int
     semesters: list[PlannedSemesterResponse]
     degree_progress: DegreeProgressResponse | None = None
+class SavedStudyPlanResponse(BaseModel):
+    plan_id: int
+    strategy: str
+    status: str
+    semesters: list[PlannedSemesterResponse]
+
+
+class SavedStudyPlanListResponse(BaseModel):
+    plans: list[SavedStudyPlanResponse]
