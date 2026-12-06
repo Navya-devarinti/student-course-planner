@@ -70,7 +70,6 @@ def import_prerequisites_from_csv(
 
             imported_prerequisites.append(prerequisite)
 
-    db.commit()
 
     return imported_prerequisites
 

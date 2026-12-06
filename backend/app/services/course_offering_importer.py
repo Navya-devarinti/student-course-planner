@@ -113,6 +113,5 @@ def import_course_offerings_from_csv(
 
             imported_offerings.append(offering)
 
-    db.commit()
 
     return imported_offerings
