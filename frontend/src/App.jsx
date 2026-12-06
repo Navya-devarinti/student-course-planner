@@ -104,6 +104,10 @@ function App() {
   const [studyPlanMessage, setStudyPlanMessage] = useState("");
   const [studyPlanError, setStudyPlanError] = useState("");
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
+  const [savedPlans, setSavedPlans] = useState([]);
+  const [savedPlansError, setSavedPlansError] = useState("");
+  const [savedPlansMessage, setSavedPlansMessage] = useState("");
+  const [isLoadingSavedPlans, setIsLoadingSavedPlans] = useState(false);
   const [inProgressCourseId, setInProgressCourseId] = useState("");
   const [inProgressCourseSemester, setInProgressCourseSemester] = useState("");
   const [inProgressCourseYear, setInProgressCourseYear] = useState("");
@@ -331,6 +335,76 @@ function App() {
     }
   };
   const [universityError, setUniversityError] = useState("");
+  const loadSavedPlans = async () => {
+    setSavedPlansError("");
+    setIsLoadingSavedPlans(true);
+
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      setSavedPlansError("You are not logged in.");
+      setIsLoadingSavedPlans(false);
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:8000/planner/saved", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to load saved plans.");
+      }
+
+      setSavedPlans(data.plans || []);
+    } catch (err) {
+      setSavedPlansError(
+        err.message || "Cannot connect to the backend."
+      );
+    } finally {
+      setIsLoadingSavedPlans(false);
+    }
+  };
+
+  const deleteSavedPlan = async (planId) => {
+    setSavedPlansError("");
+    setSavedPlansMessage("");
+
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      setSavedPlansError("You are not logged in.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:8000/planner/saved/${planId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Failed to delete study plan.");
+      }
+
+      setSavedPlansMessage("Study plan deleted successfully.");
+      await loadSavedPlans();
+    } catch (err) {
+      setSavedPlansError(err.message || "Cannot connect to the backend.");
+    }
+  };
+
   const generateStudyPlan = async () => {
     setStudyPlanMessage("");
     setStudyPlanError("");
@@ -368,6 +442,7 @@ function App() {
       setStudyPlan(data.semesters);
 
       setStudyPlanMessage("Study plan generated successfully.");
+      await loadSavedPlans();
     } catch (err) {
       setStudyPlanError(
         err.message ||
@@ -1530,6 +1605,7 @@ function App() {
       loadStudentProfile();
       loadCompletedCourses();
       loadInProgressCourses();
+      loadSavedPlans();
     }
   }, [isLoggedIn]);
 
@@ -2345,6 +2421,52 @@ function App() {
                   ))}
                 </div>
               )}
+
+              <div className="saved-plans-section">
+                <h3>Saved Study Plans</h3>
+
+                {isLoadingSavedPlans && <p>Loading saved plans...</p>}
+
+                {savedPlansMessage && (
+                  <p className="success-message">{savedPlansMessage}</p>
+                )}
+
+                {savedPlansError && (
+                  <p className="error-message">{savedPlansError}</p>
+                )}
+
+                {!isLoadingSavedPlans && savedPlans.length === 0 && !savedPlansError && (
+                  <p>No saved study plans yet. Generate a plan to get started.</p>
+                )}
+
+                {savedPlans.map((plan) => (
+                  <div className="semester-card" key={plan.plan_id}>
+                    <h4>Study Plan #{plan.plan_id}</h4>
+                    <p><strong>Strategy:</strong> {plan.strategy}</p>
+                    <p><strong>Status:</strong> {plan.status}</p>
+
+                    {plan.semesters?.map((semester, index) => (
+                      <div key={`${plan.plan_id}-${index}`}>
+                        <h4>{semester.term} {semester.academic_year}</h4>
+                        {semester.courses?.map((course, courseIndex) => (
+                          <p key={`${course.code}-${courseIndex}`}>
+                            <strong>{course.code}</strong> — {course.credits} credits
+                          </p>
+                        ))}
+                        <p><strong>Total Credits:</strong> {semester.total_credits}</p>
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => deleteSavedPlan(plan.plan_id)}
+                    >
+                      Delete Plan
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </main>
         </div>

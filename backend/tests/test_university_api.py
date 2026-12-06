@@ -198,3 +198,209 @@ def test_approved_university_appears_in_public_list(client, db_session):
         item["name"] == "Approved University"
         for item in response.json()
     )
+def test_coordinator_can_see_registered_university(client):
+    client.post(
+        "/auth/register",
+        json={
+            "full_name": "Assigned Coordinator",
+            "email": "assigned@example.com",
+            "password": "TestPassword123!",
+            "role": "coordinator"
+        }
+    )
+
+    headers = get_auth_headers(
+        client,
+        "assigned@example.com",
+        "TestPassword123!"
+    )
+
+    registration_response = client.post(
+        "/universities/",
+        headers=headers,
+        json={
+            "name": "Assigned University",
+            "location": "Indiana, USA"
+        }
+    )
+
+    assert registration_response.status_code == 201
+
+    response = client.get(
+        "/coordinator/universities",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert any(
+        university["name"] == "Assigned University"
+        and university["approval_status"] == "pending"
+        for university in response.json()
+    )
+
+
+def test_platform_admin_can_view_pending_universities(client, db_session):
+    admin = create_user(db_session, "admin_view@example.com", "platform_admin")
+    coordinator = create_user(db_session, "submit_view@example.com", "coordinator")
+
+    university = University(
+        name="Pending Admin Test University",
+        location="Indiana, USA",
+        approval_status="pending",
+        submitted_by=coordinator.id
+    )
+    db_session.add(university)
+    db_session.commit()
+
+    headers = get_auth_headers(client, admin.email, "TestPassword123!")
+
+    response = client.get(
+        "/admin/universities/pending",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert any(
+        item["name"] == "Pending Admin Test University"
+        for item in response.json()
+    )
+
+
+def test_platform_admin_can_approve_university(client, db_session):
+    admin = create_user(db_session, "admin_approve@example.com", "platform_admin")
+    coordinator = create_user(db_session, "submit_approve@example.com", "coordinator")
+
+    university = University(
+        name="University To Approve",
+        location="Indiana, USA",
+        approval_status="pending",
+        submitted_by=coordinator.id
+    )
+    db_session.add(university)
+    db_session.commit()
+    db_session.refresh(university)
+
+    headers = get_auth_headers(client, admin.email, "TestPassword123!")
+
+    response = client.put(
+        f"/admin/universities/{university.id}/approve",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["university"]["approval_status"] == "approved"
+    assert response.json()["university"]["reviewed_by"] == admin.id
+
+
+def test_platform_admin_can_reject_university(client, db_session):
+    admin = create_user(db_session, "admin_reject@example.com", "platform_admin")
+    coordinator = create_user(db_session, "submit_reject@example.com", "coordinator")
+
+    university = University(
+        name="University To Reject",
+        location="Indiana, USA",
+        approval_status="pending",
+        submitted_by=coordinator.id
+    )
+    db_session.add(university)
+    db_session.commit()
+    db_session.refresh(university)
+
+    headers = get_auth_headers(client, admin.email, "TestPassword123!")
+
+    response = client.put(
+        f"/admin/universities/{university.id}/reject",
+        headers=headers,
+        json={"rejection_reason": "Missing required documents"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["university"]["approval_status"] == "rejected"
+    assert response.json()["university"]["rejection_reason"] == "Missing required documents"
+    assert response.json()["university"]["reviewed_by"] == admin.id
+
+
+def test_coordinator_cannot_approve_or_reject_university(client, db_session):
+    coordinator = create_user(
+        db_session,
+        "not_admin@example.com",
+        "coordinator"
+    )
+    submitter = create_user(
+        db_session,
+        "submit_forbidden@example.com",
+        "coordinator"
+    )
+
+    university = University(
+        name="Protected University",
+        location="Indiana, USA",
+        approval_status="pending",
+        submitted_by=submitter.id
+    )
+    db_session.add(university)
+    db_session.commit()
+    db_session.refresh(university)
+
+    headers = get_auth_headers(
+        client,
+        coordinator.email,
+        "TestPassword123!"
+    )
+
+    approve_response = client.put(
+        f"/admin/universities/{university.id}/approve",
+        headers=headers
+    )
+
+    reject_response = client.put(
+        f"/admin/universities/{university.id}/reject",
+        headers=headers,
+        json={"rejection_reason": "Not authorized"}
+    )
+
+    assert approve_response.status_code == 403
+    assert reject_response.status_code == 403
+
+
+def test_already_reviewed_university_cannot_be_reviewed_again(client, db_session):
+    admin = create_user(
+        db_session,
+        "admin_second_review@example.com",
+        "platform_admin"
+    )
+    coordinator = create_user(
+        db_session,
+        "submit_second_review@example.com",
+        "coordinator"
+    )
+
+    university = University(
+        name="Already Approved University",
+        location="Indiana, USA",
+        approval_status="approved",
+        submitted_by=coordinator.id
+    )
+    db_session.add(university)
+    db_session.commit()
+    db_session.refresh(university)
+
+    headers = get_auth_headers(
+        client,
+        admin.email,
+        "TestPassword123!"
+    )
+
+    approve_response = client.put(
+        f"/admin/universities/{university.id}/approve",
+        headers=headers
+    )
+
+    reject_response = client.put(
+        f"/admin/universities/{university.id}/reject",
+        headers=headers,
+        json={"rejection_reason": "Trying to review again"}
+    )
+
+    assert approve_response.status_code == 400
+    assert reject_response.status_code == 400

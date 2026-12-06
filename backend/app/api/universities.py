@@ -5,6 +5,7 @@ from pydantic import BaseModel, HttpUrl
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.university import University
+from app.models.user import User
 
 router = APIRouter(
     prefix="/universities",
@@ -40,6 +41,16 @@ def register_university(
             detail="A university with this name already exists."
         )
 
+    coordinator = db.query(User).filter(
+        User.id == current_user["user_id"]
+    ).first()
+
+    if not coordinator:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Coordinator account not found."
+        )
+
     university = University(
         name=university_data.name,
         location=university_data.location,
@@ -48,6 +59,8 @@ def register_university(
         approval_status="pending",
         submitted_by=current_user["user_id"]
     )
+
+    university.coordinators.append(coordinator)
 
     db.add(university)
     db.commit()
