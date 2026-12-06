@@ -5,6 +5,7 @@ from app.models.prerequisite import Prerequisite
 from app.models.corequisite import Corequisite
 from app.models.completed_course import CompletedCourse
 from app.models.course_offering import CourseOffering
+from app.models.course import Course
 from app.models.document import AcademicDocument
 from app.models.policy import UniversityPolicy
 from app.models.in_progress_course import InProgressCourse
@@ -87,46 +88,29 @@ class DatabaseValidationService:
 
         course_offerings = {}
 
-        approved_course_offering_document = (
-            self.db.query(AcademicDocument)
+        # Load coordinator-managed offerings for courses belonging
+        # to this student's university and program.
+        offering_rows = (
+            self.db.query(CourseOffering)
+            .join(CourseOffering.course)
             .filter(
-                AcademicDocument.university_id
-                == student_profile.university_id,
-                AcademicDocument.program_id
-                == student_profile.program_id,
-                AcademicDocument.document_type
-                == "course_offerings",
-                AcademicDocument.processing_status
-                == "processed",
-                AcademicDocument.approval_status
-                == "approved",
+                Course.university_id == student_profile.university_id,
+                Course.programs.any(id=student_profile.program_id),
             )
-            .first()
+            .all()
         )
 
-        if approved_course_offering_document:
-            offering_rows = (
-                self.db.query(CourseOffering)
-                .join(CourseOffering.course)
-                .filter(
-                    CourseOffering.course.has(
-                        university_id=student_profile.university_id
-                    )
-                )
-                .all()
+        for row in offering_rows:
+            course_offerings.setdefault(
+                row.course_id,
+                []
+            ).append(
+                {
+                    "term": row.term,
+                    "academic_year": row.academic_year,
+                    "is_available": row.is_available,
+                }
             )
-
-            for row in offering_rows:
-                course_offerings.setdefault(
-                    row.course_id,
-                    []
-                ).append(
-                    {
-                        "term": row.term,
-                        "academic_year": row.academic_year,
-                        "is_available": row.is_available,
-                    }
-                )
 
         policies = {}
 
