@@ -74,7 +74,6 @@ def import_course_records(
 
         imported_courses.append(course)
 
-    db.commit()
 
     return imported_courses
 
