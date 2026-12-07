@@ -5,7 +5,7 @@ function App() {
   const [isLogin, setIsLogin] = useState(true);
 
   const [isLoggedIn, setIsLoggedIn] = useState(
-    !!localStorage.getItem("access_token"),
+    !!sessionStorage.getItem("access_token"),
   );
   const [coordinatorUniversities, setCoordinatorUniversities] = useState([]);
   const [policyUniversityId, setPolicyUniversityId] = useState("");
@@ -133,7 +133,7 @@ function App() {
   const loadCoordinatorUniversities = async () => {
     setCoordinatorUniversityError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -164,7 +164,7 @@ function App() {
     setProgramListError("");
     setUniversityPrograms([]);
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setProgramListError("You are not logged in.");
@@ -197,7 +197,7 @@ function App() {
   const loadUniversityDocuments = async (universityId) => {
     setDocumentListError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setDocumentListError("You are not logged in.");
@@ -228,7 +228,7 @@ function App() {
     }
   };
   const approveDocument = async (documentId) => {
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setDocumentListError("You are not logged in.");
@@ -286,7 +286,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setDocumentUploadError("You are not logged in.");
@@ -339,7 +339,7 @@ function App() {
     setSavedPlansError("");
     setIsLoadingSavedPlans(true);
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setSavedPlansError("You are not logged in.");
@@ -374,7 +374,7 @@ function App() {
     setSavedPlansError("");
     setSavedPlansMessage("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setSavedPlansError("You are not logged in.");
@@ -411,7 +411,7 @@ function App() {
     setStudyPlan([]);
     setIsGeneratingPlan(true);
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setStudyPlanError("You are not logged in.");
@@ -491,10 +491,10 @@ function App() {
       }
 
       if (isLogin) {
-        localStorage.setItem("access_token", data.access_token);
-        localStorage.setItem("user_name", data.full_name);
-        localStorage.setItem("user_email", data.email);
-        localStorage.setItem("user_role", data.role);
+        sessionStorage.setItem("access_token", data.access_token);
+        sessionStorage.setItem("user_name", data.full_name);
+        sessionStorage.setItem("user_email", data.email);
+        sessionStorage.setItem("user_role", data.role);
 
         setIsLoggedIn(true);
       } else {
@@ -520,7 +520,7 @@ function App() {
     setUniversityMessage("");
     setUniversityError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/universities/", {
@@ -560,7 +560,7 @@ function App() {
     setProgramError("");
     setProgramMessage("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -599,7 +599,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/programs/", {
@@ -640,7 +640,7 @@ function App() {
     setCourseError("");
     setCourseMessage("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -687,7 +687,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/courses/", {
@@ -736,7 +736,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -784,7 +784,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/prerequisites/", {
@@ -837,7 +837,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -873,7 +873,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -902,7 +902,7 @@ function App() {
       setUniversityPolicies([]);
       return;
     }
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       setPolicyError("");
@@ -935,7 +935,7 @@ function App() {
     setPolicyMessage("");
     setPolicyError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/policies/", {
@@ -988,7 +988,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     const params = new URLSearchParams({
       course_id: selectedOfferingCourseId,
@@ -1028,10 +1028,10 @@ function App() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("user_name");
-    localStorage.removeItem("user_email");
-    localStorage.removeItem("user_role");
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("user_name");
+    sessionStorage.removeItem("user_email");
+    sessionStorage.removeItem("user_role");
 
     setIsLoggedIn(false);
     setEmail("");
@@ -1044,7 +1044,7 @@ function App() {
   const loadPendingUniversities = async () => {
     setAdminError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1076,7 +1076,7 @@ function App() {
   const approveUniversity = async (universityId) => {
     setAdminError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1119,7 +1119,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1159,7 +1159,7 @@ function App() {
   const loadStudentUniversities = async () => {
     setStudentProfileSetupError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/universities/", {
@@ -1190,7 +1190,7 @@ function App() {
     setSelectedStudentProgramId("");
     setStudentProfileSetupError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1222,7 +1222,7 @@ function App() {
   const loadStudentProfile = async () => {
     setStudentDashboardError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/students/profile", {
@@ -1270,7 +1270,7 @@ function App() {
 
     setIsCreatingStudentProfile(true);
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch("http://localhost:8000/students/profile", {
@@ -1313,7 +1313,7 @@ function App() {
   const loadStudentRequirements = async (programId) => {
     setRequirementsError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setRequirementsError("You are not logged in.");
@@ -1348,7 +1348,7 @@ function App() {
   const loadStudentCourses = async (universityId) => {
     setStudentDashboardError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1378,7 +1378,7 @@ function App() {
   const loadStudentDegreeProgress = async () => {
     setDegreeProgressError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     if (!token) {
       setDegreeProgressError("You are not logged in.");
@@ -1414,7 +1414,7 @@ function App() {
   const loadCompletedCourses = async () => {
     setStudentDashboardError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1447,7 +1447,7 @@ function App() {
   const loadInProgressCourses = async () => {
     setStudentDashboardError("");
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1497,7 +1497,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1552,7 +1552,7 @@ function App() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
 
     try {
       const response = await fetch(
@@ -1601,7 +1601,7 @@ function App() {
   };
 
   useEffect(() => {
-    if (isLoggedIn && localStorage.getItem("user_role") === "student") {
+    if (isLoggedIn && sessionStorage.getItem("user_role") === "student") {
       loadStudentProfile();
       loadCompletedCourses();
       loadInProgressCourses();
@@ -1610,7 +1610,7 @@ function App() {
   }, [isLoggedIn]);
 
   useEffect(() => {
-    if (isLoggedIn && localStorage.getItem("user_role") === "coordinator") {
+    if (isLoggedIn && sessionStorage.getItem("user_role") === "coordinator") {
       loadCoordinatorUniversities();
     }
   }, [isLoggedIn]);
@@ -1627,9 +1627,9 @@ function App() {
   }, [studentProfile]);
 
   if (isLoggedIn) {
-    const userName = localStorage.getItem("user_name") || "Student";
+    const userName = sessionStorage.getItem("user_name") || "Student";
 
-    const userRole = localStorage.getItem("user_role") || "student";
+    const userRole = sessionStorage.getItem("user_role") || "student";
 
     /*
      * ============================
@@ -2481,7 +2481,7 @@ function App() {
       const loadStudentProfile = async () => {
         setStudentDashboardError("");
 
-        const token = localStorage.getItem("access_token");
+        const token = sessionStorage.getItem("access_token");
 
         try {
           const response = await fetch(
@@ -3126,37 +3126,44 @@ function App() {
 
             <h2>My Universities</h2>
 
-            {coordinatorUniversities.length === 0 ? (
-              <p>No approved universities are currently assigned to you.</p>
-            ) : (
-              coordinatorUniversities.map((university) => (
-                <div
-                  key={university.id}
-                  style={{
-                    border: "1px solid #ddd",
-                    borderRadius: "10px",
-                    padding: "15px",
-                    marginTop: "15px",
-                  }}
-                >
-                  <h3>{university.name}</h3>
+{coordinatorUniversities.length === 0 ? (
+  <p>
+    You haven't registered or been assigned a university yet.
+  </p>
+) : (
+  coordinatorUniversities.map((university) => (
+    <div
+      key={university.id}
+      style={{
+        border: "1px solid #ddd",
+        borderRadius: "10px",
+        padding: "15px",
+        marginTop: "15px",
+      }}
+    >
+      <h3>{university.name}</h3>
 
-                  <p>
-                    <strong>Location:</strong> {university.location}
-                  </p>
+      <p>
+        <strong>University ID:</strong> {university.id}
+      </p>
 
-                  <p>
-                    <strong>Status:</strong> {university.approval_status}
-                  </p>
+      <p>
+        <strong>Location:</strong> {university.location}
+      </p>
 
-                  {university.website && (
-                    <p>
-                      <strong>Website:</strong> {university.website}
-                    </p>
-                  )}
-                </div>
-              ))
-            )}
+      <p>
+        <strong>Approval Status:</strong>{" "}
+        {university.approval_status}
+      </p>
+
+      {university.website && (
+        <p>
+          <strong>Website:</strong> {university.website}
+        </p>
+      )}
+    </div>
+  ))
+)}
           </div>
           {userRole === "coordinator" ? (
             <>
